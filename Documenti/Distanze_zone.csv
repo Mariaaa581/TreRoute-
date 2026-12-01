@@ -1,0 +1,46 @@
+﻿zona_a;zona_b;km_stimati;km_verificati
+Bergamo;Seriate;7,0;
+Bergamo;Dalmine;10,5;
+Bergamo;Treviglio;24,3;24,3
+Bergamo;Romano di Lombardia;26,0;
+Bergamo;Albino;14,5;
+Bergamo;Zogno;16,2;16,2
+Bergamo;Ponte San Pietro;9,5;
+Bergamo;Clusone;36,5;
+Bergamo;Sarnico;29,0;
+Seriate;Dalmine;14,0;
+Seriate;Treviglio;31,5;
+Seriate;Romano di Lombardia;19,0;
+Seriate;Albino;12,5;
+Seriate;Zogno;23,0;
+Seriate;Ponte San Pietro;16,5;
+Seriate;Clusone;35,0;
+Seriate;Sarnico;22,0;
+Dalmine;Treviglio;21,0;
+Dalmine;Romano di Lombardia;33,0;
+Dalmine;Albino;25,0;
+Dalmine;Zogno;18,5;
+Dalmine;Ponte San Pietro;6,5;
+Dalmine;Clusone;47,0;
+Dalmine;Sarnico;36,0;
+Treviglio;Romano di Lombardia;17,0;
+Treviglio;Albino;39,0;
+Treviglio;Zogno;39,5;
+Treviglio;Ponte San Pietro;27,5;
+Treviglio;Clusone;61,0;
+Treviglio;Sarnico;42,0;
+Romano di Lombardia;Albino;31,5;
+Romano di Lombardia;Zogno;42,0;
+Romano di Lombardia;Ponte San Pietro;35,5;
+Romano di Lombardia;Clusone;54,0;
+Romano di Lombardia;Sarnico;25,0;
+Albino;Zogno;30,5;
+Albino;Ponte San Pietro;24,0;
+Albino;Clusone;22,5;
+Albino;Sarnico;34,5;
+Zogno;Ponte San Pietro;12,0;
+Zogno;Clusone;52,5;
+Zogno;Sarnico;45,0;
+Ponte San Pietro;Clusone;46,0;
+Ponte San Pietro;Sarnico;38,5;
+Clusone;Sarnico;57,0;
