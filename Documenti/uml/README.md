@@ -5,7 +5,9 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 ## Contenuto della cartella
 
 * `usecase.mdj`: diagramma dei casi d'uso (Meriame)
-* `class.mdj`: diagramma delle classi, in costruzione (per ora c'è la parte utenti e ruoli, di Meriame)Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
+* `class.mdj`: diagramma delle classi (utenti e ruoli, passaggi e prezzo, prenotazioni e notifiche)
+
+Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
 ## Divisione dei diagrammi
 
@@ -14,7 +16,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Diagramma | Chi se ne occupa | Sprint | Stato |
 |---|---|---|---|
 | Casi d'uso | Meriame | 1 | fatto |
-| Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | in corso: fatta la parte utenti e ruoli |
+| Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | fatto |
 | Macchina a stati (prenotazione) | Zineb M. | 2 | da fare |
 | Attività | Zineb C. | 2 | da fare |
 | Sequenza | Meriame | 3 | da fare |
@@ -59,3 +61,17 @@ Ogni caso d'uso corrisponde a uno o più requisiti funzionali:
 | Cancel ride | FUN.14 |
 
 La scadenza delle richieste (FUN.15) non ha un caso d'uso, perché la fa il sistema da solo, senza un attore.
+
+### Diagramma delle Classi (Class Diagram)
+
+![Diagramma delle classi](../immagini/Class_Viavai.png)
+
+Il diagramma ha tre package, `user`, `ride` e `booking`. Le dipendenze vanno in una sola direzione (`ride` usa `user`, `booking` usa `ride` e `user`), quindi non ci sono cicli. Le scelte principali sono:
+
+* **Ruoli (Player-Role):** `User` è il giocatore e `Role` (astratta, con `PassengerRole` e `DriverRole`) è un oggetto separato. Un utente ha un solo ruolo (FUN.2), quindi `User` e `Role` sono in relazione 1 a 1.
+* **Prezzo (Strategy):** `PricingStrategy` calcola il prezzo massimo e `CostSharingPricingStrategy` applica la formula del cost sharing, con `BigDecimal`.
+* **Distanze tra le zone (Singleton):** `ZoneDistanceTable` è un Singleton, ma i servizi la ricevono dal costruttore e non chiamano `getInstance()`, così nei test si può sostituire.
+* **Creazione del passaggio (Builder):** `RideBuilder` crea i `Ride`, che hanno campi obbligatori e facoltativi.
+* **Prenotazioni e notifiche (Observer):** `BookingService` avvisa i `BookingObserver` e `NotificationService` crea le notifiche. Una prenotazione vale per i giorni scelti, i posti liberi si contano per tutto il passaggio e gli stati sono 5 (`REQUESTED`, `CONFIRMED`, `REJECTED`, `CANCELLED`, `EXPIRED`).
+
+La nota nel diagramma spiega l'annullamento di un passaggio (FUN.14): il controller chiama prima `RideService.cancelRide` e poi `BookingService.cancelAllForRide`, così `ride` non dipende da `booking`.
