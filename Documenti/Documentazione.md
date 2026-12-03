@@ -22,6 +22,7 @@ Storico delle versioni:
 | 0.2 | Aggiunti introduzione, gestione del progetto, raccolta dei requisiti e requisiti funzionali |
 | 0.3 | Aggiunto il glossario con le definizioni dei termini principali |
 | 0.4 | Completati i requisiti dell'interfaccia e non funzionali, la qualità del software e la sigla NFR |
+| 0.5 | Aggiornati le zone (10, su tutta la provincia), gli stati della prenotazione (5) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -42,10 +43,11 @@ Storico delle versioni:
 | Conducente | Utente registrato che offre un passaggio con la sua auto e decide chi accettare. |
 | Passeggero | Utente registrato che cerca un passaggio e chiede un posto al conducente. |
 | Passaggio | Il viaggio che un conducente offre: da una zona di partenza a una di arrivo, a una certa ora e in certi giorni della settimana. Si pubblica una volta sola e vale ogni settimana. |
-| Prenotazione | La richiesta di un posto su un passaggio. Ha uno stato: richiesta, confermata, in corso, completata, rifiutata, annullata o scaduta. |
-| Zona | Un'area di Bergamo o di un comune vicino (per esempio Seriate, Dalmine, Treviolo o Città Alta), che si usa come partenza o arrivo. Per ogni coppia di zone salviamo la distanza in km. |
+| Prenotazione | La richiesta di un posto su un passaggio. Ha uno stato: richiesta, confermata, rifiutata, annullata o scaduta. |
+| Zona | Una delle 10 aree in cui è divisa la provincia di Bergamo (per esempio Seriate, Dalmine o Treviglio), che si usa come partenza o arrivo. Per ogni coppia di zone salviamo la distanza in km. |
 | Prezzo massimo | Il prezzo più alto che il conducente può chiedere a ogni passeggero. Lo calcoliamo come km × 0,20 € ÷ persone in auto, conducente compreso. |
-| Posti liberi | I posti che il conducente offre su un passaggio. Al massimo sono i posti dell'auto meno uno, perché uno è il suo. |
+| Posti offerti | I posti che il conducente mette a disposizione su un passaggio. Al massimo sono i posti dell'auto meno uno, perché uno è il suo. |
+| Posti liberi | I posti offerti che non sono ancora stati presi da una prenotazione confermata. Si contano per tutto il passaggio. |
 | Condivisione delle spese | Il passeggero rimborsa al conducente una parte delle spese del viaggio, ma il conducente non ci deve guadagnare. |
 
 | Abbreviazione | Significato |
@@ -70,7 +72,7 @@ Viavai è un'applicazione web di carpooling per i tragitti brevi che si fanno tu
 **La prima versione.** È pensata per l'area di Bergamo e permette di:
 
 - registrarsi e accedere, scegliendo il ruolo di passeggero o di conducente;
-- pubblicare un passaggio ricorrente (partenza, arrivo, orario, giorni della settimana, posti liberi, prezzo);
+- pubblicare un passaggio ricorrente (partenza, arrivo, orario, giorni della settimana, posti disponibili, prezzo);
 - cercare un passaggio e richiedere un posto;
 - accettare o rifiutare le richieste, da parte del conducente;
 - controllare in automatico che il prezzo non superi il massimo;
@@ -79,7 +81,7 @@ Viavai è un'applicazione web di carpooling per i tragitti brevi che si fanno tu
 
 **Cosa non facciamo.** Abbiamo deciso di lasciare fuori dalla prima versione i pagamenti dentro l'app (il passeggero paga il conducente direttamente, in contanti), il GPS in tempo reale durante il viaggio, un'app mobile nativa (Viavai è un'applicazione web, che però si adatta anche allo schermo del telefono) e i servizi esterni di mappe.
 
-**Le zone.** Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso Bergamo e i comuni vicini in un certo numero di zone (per esempio Seriate, Dalmine, Treviolo, Città Alta) e salviamo nel database la distanza in km tra ogni coppia di zone. Da questa distanza parte il calcolo del prezzo massimo.
+**Le zone.** Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso la provincia di Bergamo in 10 zone (Bergamo, Seriate, Dalmine, Treviglio, Romano di Lombardia, Albino, Zogno, Ponte San Pietro, Clusone e Sarnico) e salviamo nel database la distanza in km tra ogni coppia di zone, cioè 45 distanze. Da questa distanza parte il calcolo del prezzo massimo. La tabella è nel file `Documenti/Distanze_zone.csv`.
 
 #### 1.2 Struttura del documento
 Questo documento raccoglie tutta la documentazione del progetto, tranne il project plan, che è un documento a parte. Come nel documento del ventilatore polmonare visto a lezione, inizia con le definizioni e le abbreviazioni usate ed è diviso in sei capitoli:
@@ -189,7 +191,7 @@ Le idee nuove vanno sulla board come *could have* e non entrano nella prima vers
 | FUN.5 | Il conducente deve poter pubblicare un passaggio ricorrente indicando il veicolo (uno dei suoi), zona di partenza, zona di arrivo, orario, almeno un giorno della settimana, numero di posti offerti e prezzo. Può aggiungere facoltativamente punto d'incontro, note, pedaggi e bagagli.<br>*Motivazione:* i pendolari fanno lo stesso tragitto ogni giorno, quindi il passaggio si pubblica una volta sola per tutti i giorni scelti. | FUN.4 |
 | FUN.6 | Il sistema deve calcolare il prezzo massimo per persona e per viaggio come distanza in km tra le due zone × 0,20 € ÷ numero di persone in auto (posti offerti più il conducente), arrotondato per difetto al centesimo.<br>*Esempio:* da Seriate a Dalmine (14 km) con 3 posti offerti il massimo è (14 × 0,20) ÷ 4 = 0,70 €.<br>*Motivazione:* Viavai deve restare una condivisione delle spese e non un servizio a pagamento. Il valore di 0,20 € al km è vicino al più basso delle tabelle ACI per un'auto piccola. | FUN.5 |
 | FUN.7 | Il sistema non deve permettere di pubblicare un passaggio con un prezzo superiore al prezzo massimo e deve mostrare il limite al conducente. Un prezzo uguale al massimo è accettato. Il prezzo non può essere negativo.<br>*Motivazione:* è una richiesta del committente: il conducente non deve guadagnare dal passaggio. | FUN.6 |
-| FUN.8 | Il numero di posti offerti di un passaggio deve essere almeno 1 e non può superare i posti del veicolo meno uno. Per esempio, con un'auto da 5 posti se ne possono offrire al massimo 4.<br>*Motivazione:* il conducente occupa un posto, e un passaggio senza posti liberi non serve a nessuno. | FUN.4, FUN.5 |
+| FUN.8 | Il numero di posti offerti di un passaggio deve essere almeno 1 e non può superare i posti del veicolo meno uno. Per esempio, con un'auto da 5 posti se ne possono offrire al massimo 4.<br>*Motivazione:* il conducente occupa un posto, e un passaggio senza posti disponibili non serve a nessuno. | FUN.4, FUN.5 |
 
 ##### 3.2.3 Prenotazioni e notifiche
 
@@ -232,7 +234,7 @@ Questi requisiti vengono dal project plan (sezioni 4, 9 e 11) e da quello che ch
 | NFR.3 | Un passaggio con un prezzo sopra il massimo non viene mai salvato, nemmeno chiamando l'API REST.<br>*Motivazione:* se il controllo fosse solo nelle pagine, si potrebbe aggirare. | FUN.7 |
 | NFR.4 | Registrazione e accesso usano Spring Security. Ognuno vede e modifica solo i suoi passaggi e le prenotazioni che lo riguardano.<br>*Motivazione:* i dati di ogni utente devono essere protetti. | FUN.3 |
 | NFR.5 | Il codice ha tre livelli (pagine JSP, logica, accesso ai dati) ed è diviso in due progetti Eclipse, `VVI_core` e `VVI_webapp`. I package non hanno cicli.<br>*Motivazione:* il prefisso `VVI_` lo chiede il corso, e senza cicli il codice è più facile da mantenere. | – |
-| NFR.6 | Alla partenza della demo ci sono già le zone di Bergamo con le distanze in km, qualche utente e qualche passaggio.<br>*Motivazione:* senza le distanze non si calcola il prezzo massimo, e servono per i test di sistema. | FUN.6 |
+| NFR.6 | Alla partenza della demo ci sono già le 10 zone della provincia di Bergamo con le distanze in km, qualche utente e qualche passaggio.<br>*Motivazione:* senza le distanze non si calcola il prezzo massimo, e servono per i test di sistema. | FUN.6 |
 | NFR.7 | Il codice segue le convenzioni Java di Oracle (nomi, 4 spazi, Javadoc per classi, interfacce e metodi pubblici), con i package sotto `it.unibg.viavai` e senza percorsi assoluti del nostro computer.<br>*Motivazione:* così il codice è leggibile da tutte e funziona su qualsiasi computer. | – |
 | NFR.8 | Per i log usiamo Log4j2.<br>*Motivazione:* ce lo consiglia il corso. | – |
 #### 3.5 Qualità del software
@@ -272,4 +274,4 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 22/11/2026
+Ultima modifica: 03/12/2026
