@@ -19,6 +19,7 @@ Storico delle versioni:
 | Versione | Modifiche |
 |---|---|
 | 1.1 |Aggiunta la board Kanban nella sezione 5|
+| 1.2 |Aggiornati zone, stati della prenotazione, posti offerti e percorsi delle cartelle|
 
 # INDICE
 1. [Introduzione](#1-introduzione)
@@ -57,7 +58,7 @@ L'utente tipo è uno studente o un giovane lavoratore che fa ogni giorno lo stes
 Nella prima versione vogliamo realizzare queste funzionalità:
 
 - registrazione e accesso, scegliendo il ruolo di passeggero o di conducente;
-- pubblicazione di un passaggio ricorrente da parte del conducente (partenza, arrivo, orario, giorni della settimana, posti liberi, prezzo);
+- pubblicazione di un passaggio ricorrente da parte del conducente (partenza, arrivo, orario, giorni della settimana, posti disponibili, prezzo);
 - ricerca di un passaggio e richiesta di un posto da parte del passeggero;
 - accettazione o rifiuto delle richieste da parte del conducente;
 - controllo automatico del prezzo massimo;
@@ -71,7 +72,7 @@ Abbiamo deciso di lasciare fuori dalla prima versione (sono i nostri requisiti "
 - un'app mobile nativa: Viavai è un'applicazione web, che però si adatta anche allo schermo del telefono;
 - i servizi esterni di mappe, perché il corso chiede di non usare servizi esterni da installare.
 
-Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso Bergamo e i comuni vicini in un certo numero di zone (per esempio Seriate, Dalmine, Treviolo, Città Alta) e salviamo nel database la distanza in km tra ogni coppia di zone. Da questa distanza parte il calcolo del prezzo massimo.
+Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso la provincia di Bergamo in 10 zone (Bergamo, Seriate, Dalmine, Treviglio, Romano di Lombardia, Albino, Zogno, Ponte San Pietro, Clusone e Sarnico) e salviamo nel database la distanza in km tra ogni coppia di zone, cioè 45 distanze. Da questa distanza parte il calcolo del prezzo massimo.
 
 #### 1.3 Relazione con la documentazione finale
 Questo project plan è il primo dei documenti richiesti dal corso. Lo consegniamo a parte, perché deve essere approvato prima di iniziare. Tutta l'altra documentazione la raccoglieremo invece in un unico PDF diviso in capitoli, descritto nella [sezione 14](#14-consegna).
@@ -131,7 +132,7 @@ Seguiamo le convenzioni Java di Oracle:
 #### 4.2 Linee guida per la documentazione
 - Scriviamo la documentazione man mano, nella cartella `documenti/` del repository. Il project plan resta un documento a parte, mentre tutto il resto alla fine lo raccogliamo in un unico PDF diviso in capitoli.
 - La lingua è l'italiano.
-- Il progetto StarUML con tutti i diagrammi è salvato nel repository (`documenti/uml/viavai.mdj`), insieme alle immagini dei diagrammi usate nella relazione.
+- I progetti StarUML dei diagrammi sono salvati nel repository, nella cartella `Documenti/uml/` (un file per diagramma), insieme alle immagini dei diagrammi usate nella relazione, in `Documenti/immagini/`.
 - Se un punto della documentazione viene tolto, non rinumeriamo gli altri, così i riferimenti restano corretti.
 
 #### 4.3 Procedure di gestione del codice
@@ -228,7 +229,7 @@ Per le priorità usiamo il metodo MoSCoW, scrivendo anche i requisiti "won't hav
 I requisiti saranno scritti nel capitolo dei requisiti seguendo lo standard IEEE 830 e prendendo come esempio il documento del ventilatore polmonare visto a lezione. Li scriveremo in tabelle: per ogni requisito ci saranno un identificativo (per esempio FUN.1 per i requisiti funzionali e GUI.1 per quelli dell'interfaccia), la descrizione con la motivazione e i requisiti da cui dipende. Cerchiamo di scrivere un solo requisito per riga e solo requisiti verificabili, così ognuno si può modificare senza toccare gli altri e si può ritrovare nel design e nei test. Alla fine di ogni sprint il committente rilegge i requisiti e li approva (validazione).
 
 #### 8.3 Modellazione
-Useremo tutti i diagrammi UML visti a lezione, elencati nella [sezione 4.4](#44-standard-di-design). Per il diagramma di macchina a stati abbiamo scelto la prenotazione (Booking), che passa per gli stati: richiesta, confermata, in corso, completata, rifiutata, annullata e scaduta.
+Useremo tutti i diagrammi UML visti a lezione, elencati nella [sezione 4.4](#44-standard-di-design). Per il diagramma di macchina a stati abbiamo scelto la prenotazione (Booking), che passa per gli stati: richiesta, confermata, rifiutata, annullata e scaduta.
 
 #### 8.4 Design pattern
 Pensiamo di usare questi design pattern:
@@ -380,4 +381,4 @@ Al committente consegneremo il software funzionante e un unico PDF con tutta la 
 
 ---
 
-*Versione 1.1*
+*Versione 1.2*
