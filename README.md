@@ -16,7 +16,7 @@ Viavai deve restare una condivisione delle spese e non un servizio a pagamento: 
 
 ## Come funziona
 
-1. Il **conducente** pubblica un passaggio ricorrente: zona di partenza e di arrivo, orario, giorni della settimana, posti liberi e prezzo.
+1. Il **conducente** pubblica un passaggio ricorrente: zona di partenza e di arrivo, orario, giorni della settimana, posti disponibili e prezzo.
 2. Il **passeggero** cerca un passaggio sulla sua strada e chiede un posto.
 3. Il conducente **accetta o rifiuta** la richiesta.
 4. Tutti e due ricevono una **notifica** quando cambia lo stato della prenotazione.
@@ -63,8 +63,8 @@ Non fanno parte della prima versione: i pagamenti dentro l'app (il passeggero pa
 
 | Sprint | Contenuto | Stato |
 |---|---|---|
-| 1 | Requisiti | in corso |
-| 2 | Modello e dati | da fare |
+| 1 | Requisiti | fatto |
+| 2 | Modello e dati | in corso|
 | 3 | Servizi | da fare |
 | 4 | Interfaccia e test | da fare |
 
@@ -82,6 +82,7 @@ Il codice non c'è ancora: lo aggiungeremo negli sprint 2 e 3. Quando sarà pron
 │   ├── ProjectPlan.md           project plan
 │   ├── Viavai_ProjectPlan.pdf   project plan in PDF
 │   ├── Documentazione.md        documentazione del progetto
+│   ├── Distanze_zone.csv        distanze in km tra le 10 zone (da verificare)
 │   ├── immagini                 logo e immagini dei diagrammi
 │   └── uml                      progetti StarUML e descrizione dei diagrammi
 └── README.md
