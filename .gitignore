@@ -1,0 +1,16 @@
+# Maven: file creati da soli quando compili (si ricreano ogni volta)
+target/
+*.class
+*.log
+
+# Database H2 della demo (si crea da solo all'avvio)
+*.mv.db
+*.trace.db
+
+# Eclipse: i file .project restano nel repository (servono per importare i progetti)
+.settings/
+.classpath
+.factorypath
+
+# macOS
+.DS_Store
