@@ -23,6 +23,7 @@ Storico delle versioni:
 | 0.3 | Aggiunto il glossario con le definizioni dei termini principali |
 | 0.4 | Completati i requisiti dell'interfaccia e non funzionali, la qualità del software e la sigla NFR |
 | 0.5 | Aggiornati le zone (10, su tutta la provincia), gli stati della prenotazione (5) |
+| 0.6 | Aggiornati la ricerca dei passaggi (FUN.9) e i casi senza posti liberi (FUN.10, FUN.11); aggiunta la conferma di presenza come could have (FUN.16) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -167,6 +168,7 @@ Per evitare ambiguità abbiamo preparato un glossario con i termini principali (
 
 - *Must have:* i requisiti FUN.1–13, tutti i requisiti dell'interfaccia (GUI) e quelli non funzionali (NFR).
 - *Should have:* FUN.14 e FUN.15, cioè l'annullamento di un passaggio e la scadenza delle richieste.
+- *Could have:* FUN.16, cioè la conferma di presenza del passeggero. La facciamo solo se avanza tempo.
 - *Won't have:* cose che abbiamo valutato ma che non faremo: i pagamenti dentro l'app (il passeggero paga il conducente direttamente, in contanti), il GPS in tempo reale durante il viaggio, un'app mobile nativa e i servizi esterni di mappe.
 
 Le idee nuove vanno sulla board come *could have* e non entrano nella prima versione.
@@ -197,13 +199,14 @@ Le idee nuove vanno sulla board come *could have* e non entrano nella prima vers
 
 | ID | Requisito / Motivazione | Dipende da |
 |---|---|---|
-| FUN.9 | Il visitatore e il passeggero devono poter cercare i passaggi indicando zona di partenza, zona di arrivo, giorno e orario.<br>*Motivazione:* trovare un passaggio sulla propria strada, anche prima di registrarsi. | FUN.5 |
-| FUN.10 | Il passeggero registrato deve poter richiedere un posto su un passaggio scegliendo i giorni della settimana. Il sistema accetta la richiesta solo se il passaggio ha ancora un posto libero e crea la prenotazione nello stato "richiesta".<br>*Motivazione:* il conducente decide chi accettare, e non si può chiedere un posto che non c'è. | FUN.3, FUN.9 |
-| FUN.11 | Il conducente deve poter accettare o rifiutare una richiesta. Prima di accettare, il sistema controlla che ci sia ancora un posto libero e, se la richiesta è accettata, lo toglie dai posti liberi.<br>*Motivazione:* nel frattempo il posto può essere stato preso da un altro passeggero. | FUN.10 |
+| FUN.9 | Il visitatore e il passeggero devono poter cercare i passaggi indicando zona di partenza, zona di arrivo, giorno della settimana e orario. La ricerca non usa una data precisa. Il sistema mostra al massimo due passaggi con almeno un posto libero, dall'orario cercato in poi e in ordine di orario: il primo è il più vicino e il secondo è il primo che parte almeno 30 minuti dopo il primo (30 minuti esatti vanno bene). Se non c'è nessun passaggio, la pagina lo dice.<br>*Motivazione:* trovare un passaggio sulla propria strada, anche prima di registrarsi, e avere poche alternative chiare tra cui scegliere. | FUN.5 |
+| FUN.10 | Il passeggero registrato deve poter richiedere un posto su un passaggio scegliendo i giorni della settimana. Il sistema accetta la richiesta solo se il passaggio ha ancora un posto libero e crea la prenotazione nello stato "richiesta". Se i posti sono finiti, la prenotazione non viene creata e la pagina mostra un errore chiaro.<br>*Motivazione:* il conducente decide chi accettare, e non si può chiedere un posto che non c'è. | FUN.3, FUN.9 |
+| FUN.11 | Il conducente deve poter accettare o rifiutare una richiesta. Prima di accettare, il sistema controlla che ci sia ancora un posto libero e, se la richiesta è accettata, lo toglie dai posti liberi.  Se i posti sono già finiti, l'errore compare al conducente e la richiesta resta «richiesta». <br>*Motivazione:* nel frattempo il posto può essere stato preso da un altro passeggero. | FUN.10 |
 | FUN.12 | Il passeggero deve poter annullare una sua prenotazione prima della partenza; il posto torna libero.<br>*Motivazione:* i programmi possono cambiare, e il posto liberato può essere preso da altri. | FUN.10 |
 | FUN.13 | Il sistema deve avvisare il conducente e il passeggero ogni volta che cambia lo stato di una prenotazione, e ogni utente registrato deve poter vedere le proprie notifiche.<br>*Motivazione:* entrambi devono sapere subito se il viaggio è confermato o annullato. | FUN.10 |
 | FUN.14 | Il conducente deve poter annullare un passaggio pubblicato; il sistema annulla tutte le prenotazioni collegate e avvisa i passeggeri.<br>*Motivazione:* il conducente può avere un imprevisto e i passeggeri devono saperlo subito. | FUN.5, FUN.13 |
 | FUN.15 | Se il conducente non accetta né rifiuta una richiesta entro 48 ore, il sistema porta la prenotazione nello stato "scaduta" e avvisa il passeggero.<br>*Motivazione:* una richiesta senza risposta non deve bloccare il passeggero, che dopo la scadenza può cercare un altro passaggio. | FUN.10, FUN.13 |
+| FUN.16 | *(Could have: non è nella prima versione.)* Il passeggero deve confermare al conducente la propria presenza entro 30 minuti prima della partenza. La conferma vale per la prossima partenza, cioè la prossima data in cui capita uno dei giorni prenotati, e va rifatta ogni volta. Se il passeggero non conferma, il sistema avvisa il conducente e il passeggero deve comunque la sua parte, da pagare in contanti: nell'app non ci sono pagamenti, quindi non ci sono rimborsi.<br>*Motivazione:* il conducente deve sapere in tempo se il passeggero viene, e un posto prenotato e non usato non deve pesare solo su di lui. | FUN.11, FUN.13 |
 
 #### 3.3 Requisiti dell'interfaccia
 
@@ -274,4 +277,4 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 03/12/2026
+Ultima modifica: 08/12/2026
