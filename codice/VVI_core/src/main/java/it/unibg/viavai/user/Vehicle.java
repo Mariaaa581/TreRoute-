@@ -1,5 +1,4 @@
-
-import java.util.*;
+package it.unibg.viavai.user;
 
 /**
  * 
