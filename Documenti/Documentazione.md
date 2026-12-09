@@ -264,8 +264,24 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 
 ## 5. Testing
+
 #### 5.1 Casi di test
-*Da completare.*
+
+I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
+
+Per ora abbiamo solo test di unità sulla classe `Vehicle` del progetto `VVI_core` (classe di test `VehicleTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.1 | `creaUnVeicoloConModelloTargaEPosti` | Si crea un veicolo con modello "Fiat Panda", targa "AB123CD" e 5 posti. | Modello, targa e posti sono quelli inseriti. L'identificativo è `null`, perché il veicolo non è ancora salvato nel database. | FUN.4 | Passato |
+| TC.2 | `accettaUnVeicoloConDuePosti` | Si crea un veicolo con 2 posti, il minimo. | Il veicolo viene creato e ha 2 posti. | FUN.8 | Passato |
+| TC.3 | `rifiutaUnVeicoloConUnSoloPosto` | Si crea un veicolo con 1 posto. | Il costruttore lancia `IllegalArgumentException`. | FUN.8 | Passato |
+
+Un veicolo deve avere almeno 2 posti: uno è del conducente e almeno uno deve restare da offrire (FUN.8). Per questo TC.2 e TC.3 provano il limite: con 2 posti il veicolo è valido, con 1 posto no.
+
+Esecuzione del 09/12/2026 con `mvn clean verify` su `VVI_core`: 3 test eseguiti, 0 falliti, 0 con errori.
+
+Gli altri test (per esempio il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a questa tabella man mano che li scriviamo.
 
 #### 5.2 Copertura dei test
 *Da completare.*
