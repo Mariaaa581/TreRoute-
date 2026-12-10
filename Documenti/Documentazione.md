@@ -284,7 +284,32 @@ Esecuzione del 09/12/2026 con `mvn clean verify` su `VVI_core`: 3 test eseguiti,
 Gli altri test (per esempio il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a questa tabella man mano che li scriviamo.
 
 #### 5.2 Copertura dei test
-*Da completare.*
+
+Misuriamo la copertura con JaCoCo (versione 0.8.16), che è già configurato nei `pom.xml` di `VVI_core` e `VVI_webapp`. Il comando `mvn verify` esegue i test e crea il report: è una pagina web, `target/site/jacoco/index.html`, dentro la cartella di ogni progetto. Da Eclipse si lancia con il tasto destro sul progetto, *Run As*, *Maven build…*, con goals `clean verify`.
+
+La cartella `target` non è nel repository (la ignora il `.gitignore`), quindi chiunque nel gruppo può rigenerare il report sul proprio computer.
+
+Risultati dell'esecuzione del 09/12/2026 su `VVI_core`, che per ora contiene solo la classe `Vehicle`:
+
+| Misura | Coperti | Totali | Copertura |
+|---|---|---|---|
+| Istruzioni | 32 | 35 | 91% |
+| Rami | 2 | 2 | 100% |
+| Righe | 11 | 13 | 85% |
+| Metodi | 5 | 6 | 83% |
+| Classi | 1 | 1 | 100% |
+
+![Report JaCoCo di VVI_core](immagini/Copertura_VVI_core.png)
+
+*Report JaCoCo di VVI_core, generato il 09/12/2026.*
+
+Le percentuali sono arrotondate. Le istruzioni sono quelle del bytecode Java e i rami sono le due strade di un `if`. L'unico `if` della classe, il controllo sui posti, è provato da entrambe le parti: con 2 posti (TC.2) e con 1 posto (TC.3). Per questo i rami sono tutti coperti.
+
+L'unica parte che nessun test esegue è il costruttore senza parametri `Vehicle()`, generato da StarUML: ha il corpo vuoto, quindi non c'è niente da controllare.
+
+`VVI_webapp` ha un report suo, ma per ora contiene solo la pagina iniziale e un test che controlla l'avvio dell'applicazione: la sua copertura non è significativa e per ora non la riportiamo.
+
+Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma non c'è un controllo automatico: la build non fallisce se la copertura è più bassa. I servizi non sono ancora scritti, quindi per ora questo valore non si può misurare. Aggiorniamo questa tabella quando aggiungiamo i test dei servizi.
 
 
 ## 6. Manutenzione
