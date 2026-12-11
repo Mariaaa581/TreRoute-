@@ -18,7 +18,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Casi d'uso | Meriame | 1 | fatto |
 | Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | fatto |
 | Macchina a stati (prenotazione) | Zineb M. | 2 | da fare |
-| Attività | Zineb C. | 2 | da fare |
+| Attività | Zineb C. | 2 | fatto |
 | Sequenza | Meriame | 3 | da fare |
 | Comunicazione | Zineb M. | 3 | da fare |
 | Componenti | Zineb C. | da decidere | da fare |
