@@ -29,14 +29,4 @@ public class PassengerRole extends Role {
         return false;
     }
 
-    /**
-     * @return
-     */
-    public abstract boolean canPublishRides();
-
-    /**
-     * @return
-     */
-    public abstract boolean canBookRides();
-
 }
