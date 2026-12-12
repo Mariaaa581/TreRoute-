@@ -269,7 +269,7 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
 
-Per ora abbiamo i test di unità sulla classe `Vehicle` del progetto `VVI_core` (classe di test `VehicleTest`). In `VVI_webapp` c'è soltanto `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle`:
+Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` c'è soltanto `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
 |---|---|---|---|---|---|
@@ -279,9 +279,50 @@ Per ora abbiamo i test di unità sulla classe `Vehicle` del progetto `VVI_core` 
 
 Un veicolo deve avere almeno 2 posti: uno è del conducente e almeno uno deve restare da offrire (FUN.8). Per questo TC.2 e TC.3 provano il limite: con 2 posti il veicolo è valido, con 1 posto no.
 
-Esecuzione del 09/12/2026 con `mvn clean verify` su `VVI_core`: 3 test eseguiti, 0 falliti, 0 con errori.
+Ecco i test dei due ruoli, `PassengerRole` e `DriverRole` (classi di test `PassengerRoleTest` e `DriverRoleTest`):
 
-Gli altri test (per esempio il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a questa tabella man mano che li scriviamo.
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.4 | `ilPasseggeroPuoPrenotareUnPassaggio` | Si chiede a un passeggero se può prenotare un passaggio. | `canBookRides()` restituisce `true`. | FUN.2 | Passato |
+| TC.5 | `ilPasseggeroNonPuoPubblicareUnPassaggio` | Si chiede a un passeggero se può pubblicare un passaggio. | `canPublishRides()` restituisce `false`. | FUN.2 | Passato |
+| TC.6 | `ilConducentePuoPubblicareUnPassaggio` | Si chiede a un conducente se può pubblicare un passaggio. | `canPublishRides()` restituisce `true`. | FUN.2 | Passato |
+| TC.7 | `ilConducenteNonPuoPrenotareUnPassaggio` | Si chiede a un conducente se può prenotare un passaggio. | `canBookRides()` restituisce `false`. | FUN.2 | Passato |
+| TC.8 | `ilConducenteAppenaCreatoNonHaVeicoli` | Si crea un conducente senza aggiungere veicoli. | L'elenco dei veicoli è vuoto. | FUN.4 | Passato |
+| TC.9 | `ilConducenteAggiungeUnVeicolo` | Si aggiunge a un conducente un veicolo "Fiat Panda" con targa "AB123CD" e 5 posti. | L'elenco dei veicoli del conducente contiene solo quel veicolo. | FUN.4 | Passato |
+| TC.10 | `ilConducenteNonAccettaUnVeicoloNullo` | Si aggiunge a un conducente un veicolo `null`. | Il metodo lancia `IllegalArgumentException`. | FUN.4 | Passato |
+
+Il ruolo decide cosa può fare l'utente (FUN.2): il passeggero prenota i passaggi ma non li pubblica, il conducente li pubblica ma non li prenota. Il conducente ha anche i suoi veicoli (FUN.4); un veicolo `null` viene rifiutato (TC.10).
+
+Ecco i test di `User` (classe di test `UserTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.11 | `creaUnUtenteConNomeCognomeEmailEPassword` | Si crea un utente con nome "Anna", cognome "Bianchi", email "anna@example.com" e password "segreta". | Nome, cognome, email e password sono quelli inseriti. L'identificativo è `null`, perché l'utente non è ancora salvato nel database, e il ruolo è `null`, perché non è ancora stato scelto. | FUN.1 | Passato |
+| TC.12 | `unUtenteConRuoloDiConducenteEUnConducente` | A un utente si assegna il ruolo di conducente. | `isDriver()` restituisce `true` e `isPassenger()` restituisce `false`. | FUN.2 | Passato |
+| TC.13 | `unUtenteConRuoloDiPasseggeroEUnPasseggero` | A un utente si assegna il ruolo di passeggero. | `isPassenger()` restituisce `true` e `isDriver()` restituisce `false`. | FUN.2 | Passato |
+| TC.14 | `unUtenteSenzaRuoloNonEConducenteNePasseggero` | Si controlla un utente a cui non è stato assegnato nessun ruolo. | `isDriver()` e `isPassenger()` restituiscono entrambi `false`. | FUN.2 | Passato |
+| TC.15 | `cambiandoRuoloRestaUnSoloRuolo` | A un utente conducente si assegna il ruolo di passeggero. | Il nuovo ruolo sostituisce il vecchio: l'utente è un passeggero e non più un conducente. | FUN.2 | Passato |
+
+Un utente ha un solo ruolo (FUN.2): per questo TC.15 controlla che un nuovo ruolo prenda il posto del vecchio.
+
+Ecco i test di `UserService` (classe di test `UserServiceTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.16 | `registraUnUtenteConIlRuoloScelto` | Si registra un utente scegliendo il ruolo di passeggero. | Il servizio restituisce lo stesso utente, che ora è un passeggero. | FUN.1, FUN.2 | Passato |
+| TC.17 | `ritrovaUnUtenteRegistratoDallEmail` | Si registra un utente conducente e poi lo si cerca con la sua email. | Il servizio restituisce quell'utente. | FUN.1 | Passato |
+| TC.18 | `laRicercaPerEmailIgnoraMaiuscoleEMinuscole` | Si registra l'utente "anna@example.com" e lo si cerca scrivendo "ANNA@Example.com". | Il servizio restituisce lo stesso utente. | FUN.1 | Passato |
+| TC.19 | `nonTrovaUnUtenteNonRegistrato` | Si cerca un'email che nessun utente ha registrato. | Il servizio restituisce `null`. | FUN.1 | Passato |
+| TC.20 | `rifiutaUnaSecondaRegistrazioneConLaStessaEmail` | Si registra un secondo utente con un'email già usata. | Il servizio lancia `IllegalArgumentException`. | FUN.1 | Passato |
+| TC.21 | `rifiutaLaStessaEmailScrittaConMaiuscoleDiverse` | Si registra un utente con "Anna@Example.com" quando "anna@example.com" è già usata. | Il servizio lancia `IllegalArgumentException`. | FUN.1 | Passato |
+| TC.22 | `rifiutaUnaRegistrazioneSenzaRuolo` | Si registra un utente senza dare il ruolo (`null`). | Il servizio lancia `IllegalArgumentException`: ogni utente deve scegliere un ruolo. | FUN.2 | Passato |
+| TC.23 | `aggiungeUnVeicoloAlConducente` | Con il servizio si aggiunge a un conducente un veicolo "Fiat Panda" con targa "AB123CD" e 5 posti. | L'elenco dei veicoli del conducente contiene solo quel veicolo. | FUN.4 | Passato |
+
+L'email non può essere già usata da un altro utente (FUN.1) e non distinguiamo le maiuscole dalle minuscole: "Anna@Example.com" e "anna@example.com" sono la stessa email. TC.20 e TC.21 provano i due casi.
+
+Esecuzione del 12/12/2026 con `mvn clean verify` su `VVI_core`: 23 test eseguiti, 0 falliti, 0 con errori.
+
+Gli altri test (per esempio l'accesso con email e password, il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a queste tabelle man mano che li scriviamo.
 
 #### 5.2 Copertura dei test
 
