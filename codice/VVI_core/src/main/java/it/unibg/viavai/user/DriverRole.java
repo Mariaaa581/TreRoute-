@@ -36,14 +36,4 @@ public class DriverRole extends Role {
         // TODO implement here
     }
 
-    /**
-     * @return
-     */
-    public abstract boolean canPublishRides();
-
-    /**
-     * @return
-     */
-    public abstract boolean canBookRides();
-
 }
