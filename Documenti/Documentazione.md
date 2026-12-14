@@ -24,6 +24,7 @@ Storico delle versioni:
 | 0.4 | Completati i requisiti dell'interfaccia e non funzionali, la qualità del software e la sigla NFR |
 | 0.5 | Aggiornati le zone (10, su tutta la provincia), gli stati della prenotazione (5) |
 | 0.6 | Aggiornati la ricerca dei passaggi (FUN.9) e i casi senza posti liberi (FUN.10, FUN.11); aggiunta la conferma di presenza come could have (FUN.16) |
+| 0.7 | Aggiunti nel capitolo 5 i casi di test dell'utente (TC.1–23) e del login (TC.24–38) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -269,7 +270,7 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
 
-Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` c'è soltanto `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
+Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
 |---|---|---|---|---|---|
@@ -395,4 +396,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 08/12/2026
+Ultima modifica: 14/12/2026
