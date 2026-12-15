@@ -1,0 +1,53 @@
+package it.unibg.viavai.web;
+
+import jakarta.servlet.DispatcherType;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Regole di sicurezza dell'applicazione (requisiti FUN.3 e NFR.4): la pagina iniziale e la pagina
+ * di accesso le vedono tutti, tutte le altre pagine solo chi ha fatto l'accesso.
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    /**
+     * Sceglie quali pagine sono libere e quali no, e come si fa l'accesso: con la form di /login,
+     * dove l'utente scrive email e password.
+     *
+     * @param http la configurazione di sicurezza da riempire
+     * @return le regole di sicurezza
+     * @throws Exception se Spring Security non riesce a costruire le regole
+     */
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(richieste -> richieste
+                        // quando un controller sceglie una pagina JSP, il server la apre con un passaggio interno
+                        // (forward): senza questa riga la sicurezza bloccherebbe anche le pagine che sono libere
+                        .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/", "/login", "/error").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .usernameParameter("email")
+                        .defaultSuccessUrl("/", true));
+        return http.build();
+    }
+
+    /**
+     * Il modo in cui si cifrano le password: BCrypt. Nel database non salveremo mai una password in chiaro.
+     *
+     * @return il cifratore delle password
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
