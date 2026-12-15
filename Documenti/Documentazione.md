@@ -24,6 +24,7 @@ Storico delle versioni:
 | 0.4 | Completati i requisiti dell'interfaccia e non funzionali, la qualità del software e la sigla NFR |
 | 0.5 | Aggiornati le zone (10, su tutta la provincia), gli stati della prenotazione (5) |
 | 0.6 | Aggiornati la ricerca dei passaggi (FUN.9) e i casi senza posti liberi (FUN.10, FUN.11); aggiunta la conferma di presenza come could have (FUN.16) |
+| 0.7 | Aggiunti nel capitolo 5 i casi di test dell'utente (TC.1–23) e del login (TC.24–38) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -269,7 +270,7 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
 
-Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` c'è soltanto `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
+Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
 |---|---|---|---|---|---|
@@ -320,9 +321,45 @@ Ecco i test di `UserService` (classe di test `UserServiceTest`):
 
 L'email non può essere già usata da un altro utente (FUN.1) e non distinguiamo le maiuscole dalle minuscole: "Anna@Example.com" e "anna@example.com" sono la stessa email. TC.20 e TC.21 provano i due casi.
 
+Ecco i test del login, nel progetto `VVI_webapp` (package `it.unibg.viavai.web`). Cominciamo da `ViavaiUserDetailsService`, la classe che dice a Spring Security chi è un utente di Viavai (classe di test `ViavaiUserDetailsServiceTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.24 | `trovaUnUtenteRegistratoDallEmail` | Si registra un utente passeggero con email "anna@example.com" e una password già cifrata, poi lo si cerca con quell'email. | Il servizio restituisce i dati dell'utente: il nome utente è l'email e la password è quella cifrata. | FUN.3 | Passato |
+| TC.25 | `ilPasseggeroHaIlPermessoDiPasseggero` | Si cerca un utente registrato come passeggero. | L'unico permesso dell'utente è `ROLE_PASSENGER`. | FUN.2, NFR.4 | Passato |
+| TC.26 | `ilConducenteHaIlPermessoDiConducente` | Si cerca un utente registrato come conducente. | L'unico permesso dell'utente è `ROLE_DRIVER`. | FUN.2, NFR.4 | Passato |
+| TC.27 | `cercaLEmailSenzaDistinguereMaiuscoleEMinuscole` | Si registra l'utente "anna@example.com" e lo si cerca scrivendo "ANNA@Example.com". | Il servizio trova lo stesso utente, con nome utente "anna@example.com". | FUN.1, FUN.3 | Passato |
+| TC.28 | `conUnEmailNonRegistrataLanciaUsernameNotFoundException` | Si cerca un'email che nessun utente ha registrato. | Il servizio lancia `UsernameNotFoundException`. | FUN.3 | Passato |
+| TC.29 | `ilServizioNonDaPermessiAChiNonHaUnRuolo` | Si toglie il ruolo (`null`) a un utente registrato e poi lo si cerca. | L'elenco dei permessi dell'utente è vuoto. | FUN.2, NFR.4 | Passato |
+
+L'email non distingue le maiuscole dalle minuscole, come in FUN.1 (TC.27). La password non la controlla questa classe ma Spring Security.
+
+Ecco i test di `LoginSecurityTest`: provano le regole di sicurezza e l'accesso con `MockMvc`, che simula le richieste del browser. Prima di ogni test c'è un utente registrato, "anna@example.com", con la password "segreta" cifrata con BCrypt.
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.30 | `laPaginaDiAccessoSiVedeSenzaAccedere` | Senza aver fatto l'accesso, si chiede la pagina `/login`. | La risposta è 200 (tutto bene) e la pagina è "login". | FUN.3 | Passato |
+| TC.31 | `laPaginaInizialeSiVedeSenzaAccedere` | Senza aver fatto l'accesso, si chiede la pagina iniziale `/`. | La risposta è 200 (tutto bene). | NFR.4, GUI.3 | Passato |
+| TC.32 | `unaPaginaRiservataPortaAllaPaginaDiAccesso` | Senza aver fatto l'accesso, si chiede la pagina `/prenotazioni`, che è riservata. | Il server risponde con un reindirizzamento alla pagina di accesso (`http://localhost/login`). | FUN.3, NFR.4 | Passato |
+| TC.33 | `conEmailEPasswordGiusteSiAccede` | Si fa l'accesso con l'email "anna@example.com" e la password giusta. | L'utente risulta autenticato con quell'email e viene mandato alla pagina iniziale (`/`). | FUN.3 | Passato |
+| TC.34 | `lEmailSiPuoScrivereAncheConLeMaiuscole` | Si fa l'accesso scrivendo l'email "ANNA@Example.com" e la password giusta. | L'utente risulta autenticato come "anna@example.com". | FUN.1, FUN.3 | Passato |
+| TC.35 | `conLaPasswordSbagliataNonSiAccede` | Si fa l'accesso con l'email giusta e la password "sbagliata". | L'utente non è autenticato e il server lo manda a `/login?error`. | FUN.3, GUI.6 | Passato |
+| TC.36 | `conUnEmailNonRegistrataNonSiAccede` | Si fa l'accesso con l'email "nessuno@example.com", che nessuno ha registrato. | L'utente non è autenticato e il server lo manda a `/login?error`. | FUN.3, GUI.6 | Passato |
+
+La pagina iniziale e quella di accesso le vedono tutti (TC.30 e TC.31), le altre solo chi ha fatto l'accesso (TC.32). Il messaggio "Email o password non corrette." (GUI.6) non è controllato da un test automatico.
+
+Ecco i test di `PagineJspTest`: accendono un server vero (Tomcat, su una porta scelta a caso) e chiedono le pagine come farebbe un browser. Servono perché `MockMvc` non apre davvero le pagine JSP.
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.37 | `laPaginaDiAccessoSiVedeConLaForm` | Si chiede `/login` al server vero, senza aver fatto l'accesso. | La risposta è 200 e la pagina contiene i campi `email`, `password` e `_csrf` (il codice che protegge la form da richieste false). | FUN.3, NFR.4 | Passato |
+| TC.38 | `laPaginaInizialeSiVedeSenzaAccedere` | Si chiede la pagina iniziale `/` al server vero, senza aver fatto l'accesso. | La risposta è 200 e la pagina contiene la scritta "Benvenuto in Viavai". | GUI.3 | Passato |
+
+Esecuzione del 14/12/2026 con JUnit in Eclipse su `VVI_webapp`: 16 test eseguiti (i 15 della tabella e `ViavaiApplicationTests`), 0 falliti, 0 con errori.
+
 Esecuzione del 12/12/2026 con `mvn clean verify` su `VVI_core`: 23 test eseguiti, 0 falliti, 0 con errori.
 
-Gli altri test (per esempio l'accesso con email e password, il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a queste tabelle man mano che li scriviamo.
+Gli altri test (per esempio il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a queste tabelle man mano che li scriviamo.
 
 #### 5.2 Copertura dei test
 
@@ -359,4 +396,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 08/12/2026
+Ultima modifica: 14/12/2026
