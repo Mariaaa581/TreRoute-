@@ -310,7 +310,7 @@ class BookingServiceTest {
         assertEquals(0, unPosto.getFreeSeats());
     }
 
- // annullamento del passaggio da parte del conducente (FUN.14)
+    // annullamento del passaggio da parte del conducente (FUN.14)
 
     @Test
     void annullareIlPassaggioAnnullaLePrenotazioniRichiesteEConfermate() {
