@@ -6,6 +6,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 
 * `usecase.mdj`: diagramma dei casi d'uso (Meriame)
 * `class.mdj`: diagramma delle classi (utenti e ruoli, passaggi e prezzo, prenotazioni e notifiche)
+* `activity.mdj`: diagramma delle attività (Zineb C.)
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -17,9 +18,9 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 |---|---|---|---|
 | Casi d'uso | Meriame | 1 | fatto |
 | Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | fatto |
-| Macchina a stati (prenotazione) | Zineb M. | 2 | da fare |
+| Macchina a stati (prenotazione) | Meriame | 2 | da fare |
 | Attività | Zineb C. | 2 | fatto |
-| Sequenza | Meriame | 3 | da fare |
+| Sequenza | Zineb M. | 3 | da fare |
 | Comunicazione | Zineb M. | 3 | da fare |
 | Componenti | Zineb C. | da decidere | da fare |
 | Package | Meriame | da decidere | da fare |
@@ -75,3 +76,15 @@ Il diagramma ha tre package, `user`, `ride` e `booking`. Le dipendenze vanno in 
 * **Prenotazioni e notifiche (Observer):** `BookingService` avvisa i `BookingObserver` e `NotificationService` crea le notifiche. Una prenotazione vale per i giorni scelti, i posti liberi si contano per tutto il passaggio e gli stati sono 5 (`REQUESTED`, `CONFIRMED`, `REJECTED`, `CANCELLED`, `EXPIRED`).
 
 La nota nel diagramma spiega l'annullamento di un passaggio (FUN.14): il controller chiama prima `RideService.cancelRide` e poi `BookingService.cancelAllForRide`, così `ride` non dipende da `booking`.
+
+### Diagramma delle Attività (Activity Diagram)
+
+![Diagramma delle attività](../immagini/Activity_Viavai.png)
+
+Il diagramma racconta il percorso di una prenotazione, dalla ricerca del passaggio fino alla conferma o all'annullamento. Ha tre corsie: `Passenger`, `Viavai` (il sistema) e `Driver`. Le parti principali sono:
+
+* **Ricerca (FUN.9):** il passeggero cerca un passaggio indicando zone, giorno della settimana e orario. Viavai trova al massimo 2 passaggi con posti liberi, a distanza di almeno 30 minuti l'uno dall'altro. Se non ne trova, mostra `no rides found` e il passeggero può cercare di nuovo.
+* **Richiesta del posto (FUN.10):** il passeggero sceglie un passaggio, guarda i dettagli, sceglie i giorni della settimana e chiede un posto. Se non ci sono posti liberi vede `no seats available` e il percorso finisce. Altrimenti Viavai crea la prenotazione `REQUESTED` e avvisa il conducente.
+* **Risposta del conducente (FUN.11, FUN.15):** il conducente guarda la richiesta e può accettare, rifiutare o non rispondere. Se accetta, Viavai controlla di nuovo i posti: se non ce ne sono più, mostra un errore al conducente e la richiesta resta `REQUESTED`; se c'è ancora un posto, la prenotazione diventa `CONFIRMED` e i posti liberi diminuiscono (le due azioni sono in parallelo). Se rifiuta, la prenotazione diventa `REJECTED`. Se non risponde entro 48 ore, diventa `EXPIRED`.
+* **Risposta al passeggero (FUN.13):** quando la richiesta è confermata, rifiutata o scaduta, Viavai avvisa il passeggero. Se è rifiutata o scaduta, il passeggero può cercare un altro passaggio. Se è confermata, può tenere la prenotazione.
+* **Annullamento (FUN.12):** prima della partenza il passeggero può annullare la prenotazione. Viavai la porta a `CANCELLED`, libera il posto e avvisa il conducente.
