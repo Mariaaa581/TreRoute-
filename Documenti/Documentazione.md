@@ -25,6 +25,7 @@ Storico delle versioni:
 | 0.5 | Aggiornati le zone (10, su tutta la provincia), gli stati della prenotazione (5) |
 | 0.6 | Aggiornati la ricerca dei passaggi (FUN.9) e i casi senza posti liberi (FUN.10, FUN.11); aggiunta la conferma di presenza come could have (FUN.16) |
 | 0.7 | Aggiunti nel capitolo 5 i casi di test dell'utente (TC.1–23) e del login (TC.24–38) |
+| 0.8 | Aggiunti nel capitolo 5 i casi di test dei passaggi, delle zone e del prezzo massimo (TC.39–114) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -270,7 +271,7 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
 
-Per ora abbiamo i test di unità sulle classi del package `it.unibg.viavai.user` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
+Per ora abbiamo i test di unità sulle classi dei package `it.unibg.viavai.user` e `it.unibg.viavai.ride` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
 |---|---|---|---|---|---|
@@ -357,9 +358,155 @@ Ecco i test di `PagineJspTest`: accendono un server vero (Tomcat, su una porta s
 
 Esecuzione del 14/12/2026 con JUnit in Eclipse su `VVI_webapp`: 16 test eseguiti (i 15 della tabella e `ViavaiApplicationTests`), 0 falliti, 0 con errori.
 
-Esecuzione del 12/12/2026 con `mvn clean verify` su `VVI_core`: 23 test eseguiti, 0 falliti, 0 con errori.
+I test del package `it.unibg.viavai.ride`, sempre in `VVI_core`. Cominciamo da `Zone`, cioè la zona da cui si parte o in cui si arriva (classe di test `ZoneTest`):
 
-Gli altri test (per esempio il calcolo del prezzo massimo, le notifiche e la costruzione di un passaggio) li aggiungiamo a queste tabelle man mano che li scriviamo.
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.39 | `laZonaRicordaIlSuoNome` | Si crea la zona "Seriate". | Il nome e la scritta della zona (`toString()`) sono "Seriate". L'identificativo è `null`, perché la zona non è ancora salvata nel database. | FUN.5 | Passato |
+| TC.40 | `ilNomeSiPulisceDagliSpaziAllInizioEAllaFine` | Si crea una zona con il nome "  Dalmine " (con degli spazi prima e dopo). | Il nome della zona è "Dalmine". | FUN.5 | Passato |
+| TC.41 | `unNomeVuotoONulloNonVaBene` | Si crea una zona con il nome `null`, vuoto ("") o fatto di soli spazi ("   "). | Il costruttore lancia `IllegalArgumentException` in tutti e tre i casi. | FUN.5 | Passato |
+| TC.42 | `dueZoneConLoStessoNomeSonoLaStessaZona` | Si confrontano due zone "Seriate", poi una zona "Seriate" con una zona "Dalmine" e con `null`. | Le due zone "Seriate" sono uguali e hanno lo stesso `hashCode()`. "Seriate" e "Dalmine" sono diverse e una zona non è uguale a `null`. | FUN.9 | Passato |
+
+Una zona si riconosce dal nome (TC.42): la ricerca (FUN.9) trova un passaggio se la zona cercata e quella del passaggio hanno lo stesso nome. Gli spazi prima e dopo il nome si tolgono (TC.40), così "Dalmine " e "Dalmine" non diventano due zone diverse.
+
+I test di `ZoneDistance`, la distanza in chilometri tra due zone (classe di test `ZoneDistanceTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.43 | `laDistanzaRicordaLeDueZoneEIChilometri` | Si crea la distanza tra "Seriate" e "Dalmine" di 14 km. | La distanza restituisce le due zone e 14 km. | FUN.6 | Passato |
+| TC.44 | `senzaUnaDelleDueZoneLanciaUnErrore` | Si crea una distanza senza la zona di partenza (`null`) e poi una senza la zona di arrivo (`null`). | Il costruttore lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.45 | `iChilometriNonPossonoMancareNeEssereNegativi` | Si crea una distanza con i chilometri `null` e poi una con -0,1 km. | Il costruttore lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.46 | `zeroChilometriVanno` | Si crea una distanza di 0 km. | La distanza viene creata e ha 0 km. | FUN.6 | Passato |
+
+Gli altri test (per esempio le prenotazioni e le notifiche) li aggiungiamo a queste tabelle man mano che li scriviamo.
+
+I test di `ZoneDistanceTable`, la tabella con le distanze tra le zone (classe di test `ZoneDistanceTableTest`). Prima di ogni test la tabella viene caricata con due distanze, "Seriate"–"Dalmine" di 14 km e "Bergamo"–"Seriate" di 7 km, e dopo ogni test viene svuotata:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.47 | `trovaLaDistanzaTraDueZone` | Si chiede la distanza tra "Seriate" e "Dalmine". | La tabella restituisce 14 km. | FUN.6, NFR.6 | Passato |
+| TC.48 | `laDistanzaValeNeiDueSensi` | Si chiede la distanza da "Dalmine" a "Seriate" e da "Seriate" a "Bergamo", cioè le due coppie nel senso opposto a come sono state caricate. | La tabella restituisce 14 km e 7 km. | FUN.6, NFR.6 | Passato |
+| TC.49 | `traUnaZonaESeStessaLaDistanzaEZero` | Si chiede la distanza tra "Seriate" e "Seriate". | La tabella restituisce 0 km. | FUN.6 | Passato |
+| TC.50 | `unaCoppiaCheNonEInTabellaLanciaUnErrore` | Si chiede la distanza tra "Bergamo" e "Dalmine", che non è in tabella. | Il metodo lancia `IllegalArgumentException`, perché senza la distanza non si può calcolare il prezzo massimo. | FUN.6, NFR.6 | Passato |
+| TC.51 | `senzaUnaZonaLanciaUnErrore` | Si chiede la distanza con la zona di partenza `null` e poi con quella di arrivo `null`. | Il metodo lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.52 | `caricareDiNuovoSostituisceLeDistanzeDiPrima` | Si carica un nuovo elenco che contiene solo la distanza "Bergamo"–"Dalmine" di 10,5 km. | La tabella trova la distanza "Bergamo"–"Dalmine" (10,5 km) e non trova più quella "Seriate"–"Dalmine": per quella il metodo lancia `IllegalArgumentException`. | NFR.6 | Passato |
+| TC.53 | `lElencoDaCaricareNonPuoEssereNulloNeAvereValoriNulli` | Si carica un elenco `null` e poi un elenco che contiene un valore `null`. | Il metodo lancia `IllegalArgumentException` in tutti e due i casi. | NFR.6 | Passato |
+| TC.54 | `laTabellaEUnicaPerTuttaLApplicazione` | Si chiede la tabella con `getInstance()` due volte. | Si ottiene sempre lo stesso oggetto. | NFR.6 | Passato |
+
+La tabella è una sola per tutta l'applicazione (design pattern Singleton, TC.54). La distanza vale nei due sensi (TC.48) e tra una zona e se stessa è zero (TC.49). Se una coppia di zone non è in tabella, il prezzo massimo non si può calcolare e il metodo lo dice con un errore (TC.50). Il caricamento delle distanze della demo dal file `Documenti/Distanze_zone.csv` (NFR.6) non è ancora fatto: per ora la tabella si riempie con il metodo `load`.
+
+I test di `CostSharingPricingStrategy`, la regola del prezzo massimo (classe di test `CostSharingPricingStrategyTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.55 | `calcolaIlPrezzoMassimoDelloEsempioDelRequisitoFun6` | Si calcola il prezzo massimo per 14 km con 4 persone in auto (3 posti offerti più il conducente). | Il prezzo massimo è 0,70 €, cioè (14 × 0,20) ÷ 4. | FUN.6 | Passato |
+| TC.56 | `arrotondaPerDifettoAlCentesimo` | Si calcola il prezzo massimo per 7 km con 3 persone in auto. | Il prezzo massimo è 0,46 €: (7 × 0,20) ÷ 3 = 0,4666… e si arrotonda per difetto, non a 0,47 €. | FUN.6 | Passato |
+| TC.57 | `conDistanzaZeroIlPrezzoMassimoEZero` | Si calcola il prezzo massimo per 0 km con 4 persone in auto. | Il prezzo massimo è 0,00 €. | FUN.6 | Passato |
+| TC.58 | `conUnaPersonaSolaNonSiDivide` | Si calcola il prezzo massimo per 10 km con una persona sola in auto. | Il prezzo massimo è 2,00 €, perché non c'è nessuno con cui dividere la spesa. | FUN.6 | Passato |
+| TC.59 | `ilCostoAlChilometroSiPuoCambiare` | Si crea la regola con un costo di 0,30 € al chilometro, invece di 0,20 €, e si calcola il prezzo massimo per 10 km con 2 persone in auto. | Il prezzo massimo è 1,50 €. | FUN.6 | Passato |
+| TC.60 | `iChilometriNonPossonoMancareNeEssereNegativi` | Si calcola il prezzo massimo con i chilometri `null` e poi con -1 km. | Il metodo lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.61 | `inAutoCEAlmenoUnaPersona` | Si calcola il prezzo massimo per 14 km con 0 persone in auto e poi con -1 persone. | Il metodo lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.62 | `ilCostoAlChilometroNonPuoMancareNeEssereNegativo` | Si crea la regola con un costo al chilometro `null` e poi di -0,20 €. | Il costruttore lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+
+Il prezzo massimo è chilometri × 0,20 € ÷ persone in auto, arrotondato per difetto al centesimo (FUN.6). TC.55 è l'esempio del requisito (da Seriate a Dalmine, 14 km, 3 posti offerti: 0,70 €). TC.56 prova l'arrotondamento: il centesimo che avanza si butta via, così il prezzo non supera mai il limite. La regola sta in una classe a parte, `CostSharingPricingStrategy`, che realizza l'interfaccia `PricingStrategy` (design pattern Strategy): se il calcolo cambia basta una regola nuova e il resto del codice non si tocca (TC.59 e TC.92).
+
+I test di `RideBuilder`, che costruisce un passaggio e controlla i dati (classe di test `RideBuilderTest`). Quasi sempre c'è un conducente con una "Fiat Panda" da 5 posti e un passaggio da Seriate a Dalmine alle 7:30, il lunedì e il mercoledì, con 3 posti offerti a 0,70 €:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.63 | `creaUnPassaggioConTuttiIDatiObbligatori` | Si costruisce il passaggio con tutti i dati obbligatori: conducente, veicolo, zone di partenza e di arrivo, orario, giorni, posti offerti e prezzo. | Il passaggio ha esattamente i dati inseriti. | FUN.5 | Passato |
+| TC.64 | `ilNuovoPassaggioEAttivoEHaTuttiIPostiLiberi` | Si guarda lo stato di un passaggio appena costruito. | Lo stato è `ACTIVE` (attivo), i posti liberi sono 3, quanti quelli offerti, e l'identificativo è `null`, perché il passaggio non è ancora salvato nel database. | FUN.5 | Passato |
+| TC.65 | `iDatiFacoltativiSonoVuotiSeNonSiIndicano` | Si costruisce un passaggio senza punto d'incontro, note, pedaggi e bagagli. | I quattro dati facoltativi sono `null`. | FUN.5 | Passato |
+| TC.66 | `iDatiFacoltativiSiSalvano` | Si costruisce un passaggio con punto d'incontro "Davanti alla stazione", note "Parto puntuale", pedaggi "Nessuno" e bagagli "Solo zaini". | Il passaggio ricorda i quattro dati inseriti. | FUN.5 | Passato |
+| TC.67 | `iGiorniDellaSettimanaSiCopianoENonSiPossonoCambiare` | Si costruisce un passaggio per il lunedì. Poi si aggiunge il venerdì all'insieme di giorni usato per costruirlo e si prova ad aggiungere il venerdì ai giorni del passaggio. | I giorni del passaggio restano solo il lunedì. Aggiungere un giorno dal passaggio lancia `UnsupportedOperationException`. | FUN.5 | Passato |
+| TC.68 | `senzaConducenteOVeicoloLanciaUnErrore` | Si costruisce un passaggio senza conducente (`null`) e poi senza veicolo (`null`). | Il metodo `build()` lancia `IllegalArgumentException` in tutti e due i casi. | FUN.5 | Passato |
+| TC.69 | `senzaLeDueZoneLanciaUnErrore` | Si costruisce un passaggio senza la zona di partenza (`null`) e poi senza quella di arrivo (`null`). | Il metodo `build()` lancia `IllegalArgumentException` in tutti e due i casi. | FUN.5 | Passato |
+| TC.70 | `senzaOrarioOSenzaGiorniLanciaUnErrore` | Si costruisce un passaggio senza orario (`null`), poi con i giorni `null` e poi con un insieme di giorni vuoto. | Il metodo `build()` lancia `IllegalArgumentException` in tutti e tre i casi: serve almeno un giorno della settimana. | FUN.5 | Passato |
+| TC.71 | `senzaPrezzoLanciaUnErrore` | Si costruisce un passaggio senza prezzo (`null`). | Il metodo `build()` lancia `IllegalArgumentException`. | FUN.5 | Passato |
+| TC.72 | `ilPrezzoNonPuoEssereNegativoMaZeroVa` | Si costruisce un passaggio con un prezzo di -0,01 € e poi uno con prezzo 0. | Con -0,01 € il metodo `build()` lancia `IllegalArgumentException`. Con 0 il passaggio viene creato. | FUN.7 | Passato |
+| TC.73 | `ilVeicoloDeveEssereUnoDiQuelliDelConducente` | Si costruisce un passaggio con un veicolo ("Fiat 500", targa "ZZ999ZZ") che il conducente non ha registrato. | Il metodo `build()` lancia `IllegalArgumentException`. | FUN.5 | Passato |
+| TC.74 | `iPostiOffertiSonoAlmenoUno` | Si costruisce un passaggio con 0 posti offerti e poi uno con 1 posto. | Con 0 posti il metodo `build()` lancia `IllegalArgumentException`. Con 1 posto il passaggio viene creato. | FUN.8 | Passato |
+| TC.75 | `iPostiOffertiNonSuperanoIPostiDelVeicoloMenoUno` | Con l'auto da 5 posti si costruisce un passaggio con 4 posti offerti e poi uno con 5. | Con 4 posti il passaggio viene creato. Con 5 il metodo `build()` lancia `IllegalArgumentException`. | FUN.8 | Passato |
+| TC.76 | `conUnaAutoDaDuePostiSiOffreUnPostoSolo` | Il conducente registra anche una "Smart" da 2 posti. Con quella si costruisce un passaggio con 1 posto offerto e poi uno con 2. | Con 1 posto il passaggio viene creato. Con 2 il metodo `build()` lancia `IllegalArgumentException`. | FUN.8 | Passato |
+
+Il passaggio non si crea con un costruttore lungo, ma un pezzo alla volta con `RideBuilder` (design pattern Builder), e `build()` rifiuta i dati sbagliati prima di creare l'oggetto. I limiti dei posti (FUN.8) sono provati da tutte e due le parti: con un'auto da 5 posti si offrono da 1 a 4 posti (TC.74 e TC.75) e con un'auto da 2 posti se ne offre uno solo (TC.76). Il prezzo massimo non lo controlla il `RideBuilder` ma `RideService` (vedi sotto): qui si controlla soltanto che il prezzo non sia negativo (TC.72).
+
+I test di `Ride`, il passaggio con i suoi posti liberi e il suo stato (classe di test `RideTest`). In ogni test c'è un passaggio con 2 posti offerti:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.77 | `prendereUnPostoDiminuisceIPostiLiberi` | Si prende un posto del passaggio. | I posti liberi passano da 2 a 1 e i posti offerti restano 2. | FUN.11 | Passato |
+| TC.78 | `senzaPostiLiberiNonSiPuoPrendereUnPosto` | Si prendono i due posti e si prova a prenderne un terzo. | Il terzo tentativo lancia `IllegalStateException` e i posti liberi restano 0. | FUN.10, FUN.11 | Passato |
+| TC.79 | `liberareUnPostoAumentaIPostiLiberi` | Si prende un posto e poi lo si libera. | I posti liberi tornano a 2. | FUN.12 | Passato |
+| TC.80 | `seTuttiIPostiSonoLiberiNonSiPuoLiberareUnAltroPosto` | Si libera un posto quando tutti e 2 sono già liberi. | Il metodo lancia `IllegalStateException` e i posti liberi restano 2. | FUN.12 | Passato |
+| TC.81 | `annullareIlPassaggioLoPortaNelloStatoAnnullato` | Si annulla il passaggio. | Lo stato è `CANCELLED` (annullato). | FUN.14 | Passato |
+| TC.82 | `annullareDueVolteIlPassaggioNonDaErrori` | Si annulla il passaggio due volte. | Il secondo annullamento non lancia nessun errore e lo stato resta `CANCELLED`. | FUN.14 | Passato |
+| TC.83 | `suUnPassaggioAnnullatoNonSiPrendonoPosti` | Si annulla il passaggio e poi si prova a prendere un posto. | Il metodo lancia `IllegalStateException` e i posti liberi restano 2. | FUN.10, FUN.14 | Passato |
+| TC.84 | `suUnPassaggioAnnullatoSiPossonoLiberarePosti` | Si prende un posto, si annulla il passaggio e poi si libera il posto. | I posti liberi tornano a 2: annullare un passaggio non impedisce di liberare i posti già presi, e servirà quando annulleremo anche le prenotazioni collegate. | FUN.12, FUN.14 | Passato |
+
+Un passaggio tiene il conto dei posti liberi: prenderne uno li diminuisce e liberarne uno li aumenta, senza uscire dai limiti da 0 ai posti offerti (TC.78 e TC.80). Un passaggio annullato non accetta più richieste di posto (TC.83).
+
+I test di `RideService`, che pubblica, cerca e annulla i passaggi (classe di test `RideServiceTest`). Prima di ogni test la tabella delle distanze contiene solo "Seriate"–"Dalmine" di 14 km e dopo ogni test viene svuotata. Se non è scritto altro, il passaggio dei test è da Seriate a Dalmine, il lunedì e il mercoledì, con 3 posti offerti. Cominciamo dal prezzo massimo:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.85 | `ilPrezzoMassimoSegueLEsempioDelRequisitoFun6` | Si chiede il prezzo massimo da Seriate a Dalmine (14 km) con 3 posti offerti. | Il prezzo massimo è 0,70 €, come nell'esempio di FUN.6. | FUN.6 | Passato |
+| TC.86 | `ilPrezzoMassimoVaBeneNeiDueSensi` | Si chiede il prezzo massimo da Seriate a Dalmine e da Dalmine a Seriate, con 3 posti offerti. | Il prezzo è lo stesso nei due sensi. | FUN.6 | Passato |
+| TC.87 | `conPiuPostiOffertiIlPrezzoMassimoScende` | Si chiede il prezzo massimo da Seriate a Dalmine con 1 posto offerto e poi con 4. | Con 1 posto il massimo è 1,40 € e con 4 posti è 0,56 €. | FUN.6 | Passato |
+| TC.88 | `senzaPostiOffertiIlPrezzoMassimoLanciaUnErrore` | Si chiede il prezzo massimo con 0 posti offerti. | Il metodo lancia `IllegalArgumentException`. | FUN.6 | Passato |
+| TC.89 | `seLaDistanzaNonEInTabellaIlPrezzoMassimoLanciaUnErrore` | Si chiede il prezzo massimo tra "Bergamo" e "Dalmine", che non sono in tabella. | Il metodo lancia `IllegalArgumentException`. | FUN.6 | Passato |
+| TC.90 | `ilServizioSenzaArgomentiUsaLaTabellaUnicaELaRegolaDelleSpese` | Si crea il servizio con il costruttore senza parametri e si chiede il prezzo massimo da Seriate a Dalmine con 3 posti. | Il servizio usa la tabella unica e la regola da 0,20 € al chilometro: il massimo è 0,70 €. | FUN.6 | Passato |
+| TC.91 | `ilServizioVuoleLaRegolaDeiPrezziELaTabella` | Si crea il servizio senza la regola dei prezzi (`null`) e poi senza la tabella delle distanze (`null`). | Il costruttore lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
+| TC.92 | `siPuoCambiareLaRegolaDeiPrezzi` | Si crea il servizio con una regola diversa, che dà sempre 1,00 € come massimo. Si pubblica un passaggio a 1,00 € e poi uno a 1,01 €. | Il primo passaggio viene pubblicato. Per il secondo il servizio lancia `IllegalArgumentException`. | FUN.6, FUN.7 | Passato |
+
+Ora la pubblicazione e il controllo del prezzo:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.93 | `pubblicaUnPassaggioConUnPrezzoSottoIlMassimo` | Si pubblica un passaggio a 0,50 €, sotto il massimo di 0,70 €. | Il servizio restituisce lo stesso passaggio e una ricerca lo trova. | FUN.5, FUN.7 | Passato |
+| TC.94 | `unPrezzoUgualeAlMassimoVaBene` | Si pubblica un passaggio a 0,70 €, uguale al massimo. | Il passaggio viene pubblicato. | FUN.7 | Passato |
+| TC.95 | `unPrezzoAppenaSopraIlMassimoNonVaBene` | Si pubblica un passaggio a 0,71 €, un centesimo sopra il massimo. | Il servizio lancia `IllegalArgumentException`. | FUN.7 | Passato |
+| TC.96 | `unPassaggioConIlPrezzoTroppoAltoNonVieneSalvato` | Si prova a pubblicare un passaggio a 0,71 € e poi si fa una ricerca che dovrebbe trovarlo. | La pubblicazione lancia `IllegalArgumentException` e la ricerca non trova niente: il passaggio non è stato salvato. | NFR.3 | Passato |
+| TC.97 | `unPrezzoZeroVaBene` | Si pubblica un passaggio gratuito, a 0 €. | Il passaggio viene pubblicato. | FUN.7 | Passato |
+| TC.98 | `nonSiPubblicaDueVolteLoStessoPassaggio` | Si pubblica due volte lo stesso passaggio. | La seconda pubblicazione lancia `IllegalArgumentException`. | FUN.5 | Passato |
+| TC.99 | `nonSiPubblicaUnPassaggioNullo` | Si pubblica un passaggio `null`. | Il servizio lancia `IllegalArgumentException`. | FUN.5 | Passato |
+
+Il servizio controlla il prezzo massimo prima di salvare il passaggio (FUN.7): un prezzo uguale al massimo è accettato (TC.94), un centesimo in più no (TC.95) e un passaggio rifiutato non viene salvato (TC.96). Il controllo sta nel servizio e non nelle pagine, quindi varrà anche per l'API REST (NFR.3).
+
+Poi la ricerca (FUN.9):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.100 | `laRicercaTrovaIlPassaggioDelGiornoEDellaTrattaCercati` | Si pubblica un passaggio delle 7:30 e si cerca da Seriate a Dalmine il lunedì dalle 7:00. | La ricerca restituisce quel passaggio. | FUN.9 | Passato |
+| TC.101 | `laRicercaTrovaIlPassaggioAncheConOrarioUgualeAllaPartenza` | Si pubblica un passaggio delle 7:30 e si cerca il lunedì dalle 7:30. | La ricerca restituisce quel passaggio. | FUN.9 | Passato |
+| TC.102 | `laRicercaNonMostraIPassaggiGiaPartitiRispettoAllOrarioCercato` | Si pubblica un passaggio delle 7:30 e si cerca il lunedì dalle 7:31. | La ricerca non restituisce niente. | FUN.9 | Passato |
+| TC.103 | `laRicercaTieneContoDelGiornoDellaSettimana` | Si pubblica un passaggio del lunedì e del mercoledì e si cerca il martedì e poi il mercoledì. | Il martedì la ricerca non restituisce niente. Il mercoledì restituisce 1 passaggio. | FUN.9 | Passato |
+| TC.104 | `laRicercaTieneContoDelleZone` | Si pubblica un passaggio da Seriate a Dalmine e si cerca da Dalmine a Seriate e poi da Bergamo a Dalmine. | In tutti e due i casi la ricerca non restituisce niente. | FUN.9 | Passato |
+| TC.105 | `laRicercaSaltaIPassaggiSenzaPostiLiberi` | Si pubblica un passaggio e si prendono tutti e 3 i posti, poi si cerca. | La ricerca non restituisce niente. | FUN.9 | Passato |
+| TC.106 | `laRicercaSaltaIPassaggiAnnullati` | Si pubblica un passaggio, lo si annulla e poi si cerca. | La ricerca non restituisce niente. | FUN.9, FUN.14 | Passato |
+| TC.107 | `senzaPassaggiLaRicercaDaUnElencoVuoto` | Si cerca quando non c'è nessun passaggio pubblicato. | La ricerca restituisce un elenco vuoto. | FUN.9 | Passato |
+| TC.108 | `laRicercaMostraAlMassimoDuePassaggiInOrdineDiOrario` | Si pubblicano tre passaggi, alle 9:00, alle 7:30 e alle 8:15, e si cerca dalle 7:00. | La ricerca restituisce solo due passaggi, in ordine di orario: quello delle 7:30 e quello delle 8:15. | FUN.9 | Passato |
+| TC.109 | `ilSecondoPassaggioEIlPrimoCheParteAlmenoTrentaMinutiDopoIlPrimo` | Si pubblicano tre passaggi, alle 7:30, alle 7:45 e alle 8:30, e si cerca dalle 7:00. | La ricerca restituisce quello delle 7:30 e quello delle 8:30. Quello delle 7:45 parte solo 15 minuti dopo il primo e viene saltato. | FUN.9 | Passato |
+| TC.110 | `trentaMinutiEsattiDopoIlPrimoVanno` | Si pubblicano due passaggi, alle 7:30 e alle 8:00 (30 minuti esatti dopo), e si cerca dalle 7:00. | La ricerca restituisce tutti e due. | FUN.9 | Passato |
+| TC.111 | `ventinoveMinutiDopoIlPrimoNonBastano` | Si pubblicano due passaggi, alle 7:30 e alle 7:59 (29 minuti dopo), e si cerca dalle 7:00. | La ricerca restituisce solo quello delle 7:30. | FUN.9 | Passato |
+| TC.112 | `laRicercaVuoleZoneGiornoEOrario` | Si cerca senza la zona di partenza, senza quella di arrivo, senza il giorno e senza l'orario (`null`). | Il servizio lancia `IllegalArgumentException` in tutti e quattro i casi. | FUN.9 | Passato |
+
+La ricerca mostra al massimo due passaggi con un posto libero, dall'orario cercato in poi: il primo è il più vicino e il secondo è il primo che parte almeno 30 minuti dopo il primo (TC.108 e TC.109). TC.110 e TC.111 provano il limite: con 30 minuti esatti il secondo passaggio c'è, con 29 no. I passaggi annullati o senza posti liberi non compaiono (TC.105 e TC.106).
+
+Infine l'annullamento (FUN.14):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.113 | `annullaUnPassaggioPubblicato` | Si pubblica un passaggio e lo si annulla. | Lo stato del passaggio è `CANCELLED`. | FUN.14 | Passato |
+| TC.114 | `nonSiAnnullaUnPassaggioNonPubblicatoONullo` | Si annulla un passaggio che non è stato pubblicato con il servizio e poi un passaggio `null`. | Il servizio lancia `IllegalArgumentException` in tutti e due i casi. | FUN.14 | Passato |
+
+Per ora i passaggi restano in memoria e non ci sono ancora le prenotazioni, quindi annullare un passaggio non annulla ancora le prenotazioni collegate. Chi può annullare un passaggio (solo il suo conducente, NFR.4) lo controlleranno le pagine web.
+
+Esecuzione del 14/12/2026 con `mvn clean verify` su `VVI_core`: 99 test eseguiti (23 di `user` e 76 di `ride`), 0 falliti, 0 con errori.
+
+Gli altri test (per esempio le prenotazioni e le notifiche) li aggiungiamo a queste tabelle man mano che li scriviamo.
+
+
 
 #### 5.2 Copertura dei test
 
@@ -396,4 +543,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 14/12/2026
+Ultima modifica: 15/12/2026
