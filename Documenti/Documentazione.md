@@ -378,8 +378,6 @@ I test di `ZoneDistance`, la distanza in chilometri tra due zone (classe di test
 | TC.45 | `iChilometriNonPossonoMancareNeEssereNegativi` | Si crea una distanza con i chilometri `null` e poi una con -0,1 km. | Il costruttore lancia `IllegalArgumentException` in tutti e due i casi. | FUN.6 | Passato |
 | TC.46 | `zeroChilometriVanno` | Si crea una distanza di 0 km. | La distanza viene creata e ha 0 km. | FUN.6 | Passato |
 
-Gli altri test (per esempio le prenotazioni e le notifiche) li aggiungiamo a queste tabelle man mano che li scriviamo.
-
 I test di `ZoneDistanceTable`, la tabella con le distanze tra le zone (classe di test `ZoneDistanceTableTest`). Prima di ogni test la tabella viene caricata con due distanze, "Seriate"–"Dalmine" di 14 km e "Bergamo"–"Seriate" di 7 km, e dopo ogni test viene svuotata:
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
@@ -505,8 +503,6 @@ Per ora i passaggi restano in memoria e non ci sono ancora le prenotazioni, quin
 Esecuzione del 14/12/2026 con `mvn clean verify` su `VVI_core`: 99 test eseguiti (23 di `user` e 76 di `ride`), 0 falliti, 0 con errori.
 
 Gli altri test (per esempio le prenotazioni e le notifiche) li aggiungiamo a queste tabelle man mano che li scriviamo.
-
-
 
 #### 5.2 Copertura dei test
 
