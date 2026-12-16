@@ -10,16 +10,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Regole di sicurezza dell'applicazione (requisiti FUN.3 e NFR.4): la pagina iniziale e la pagina
- * di accesso le vedono tutti, tutte le altre pagine solo chi ha fatto l'accesso.
+ * Regole di sicurezza dell'applicazione (requisiti FUN.1, FUN.3 e NFR.4): la pagina iniziale, la pagina
+ * di accesso e la pagina di registrazione le vedono tutti, tutte le altre pagine solo chi ha fatto l'accesso.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     /**
-     * Sceglie quali pagine sono libere e quali no, e come si fa l'accesso: con la form di /login,
-     * dove l'utente scrive email e password.
+     * Sceglie quali pagine sono libere e quali no, come si fa l'accesso (con la form di /login,
+     * dove l'utente scrive email e password) e come si esce (con la form di /logout).
      *
      * @param http la configurazione di sicurezza da riempire
      * @return le regole di sicurezza
@@ -32,12 +32,17 @@ public class SecurityConfig {
                         // quando un controller sceglie una pagina JSP, il server la apre con un passaggio interno
                         // (forward): senza questa riga la sicurezza bloccherebbe anche le pagine che sono libere
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/", "/login", "/error").permitAll()
+                        .requestMatchers("/", "/login", "/registrazione", "/error").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/", true));
+                        .defaultSuccessUrl("/", true))
+                // si esce inviando con POST la form di /logout, con il token CSRF: così un altro sito non può
+                // far uscire l'utente con un semplice collegamento. Poi si torna alla pagina di accesso.
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout"));
         return http.build();
     }
 
