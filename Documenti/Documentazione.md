@@ -26,6 +26,7 @@ Storico delle versioni:
 | 0.6 | Aggiornati la ricerca dei passaggi (FUN.9) e i casi senza posti liberi (FUN.10, FUN.11); aggiunta la conferma di presenza come could have (FUN.16) |
 | 0.7 | Aggiunti nel capitolo 5 i casi di test dell'utente (TC.1–23) e del login (TC.24–38) |
 | 0.8 | Aggiunti nel capitolo 5 i casi di test dei passaggi, delle zone e del prezzo massimo (TC.39–114) |
+| 0.9 | Aggiunti nel capitolo 5 i casi di test delle prenotazioni e delle notifiche (TC.115–187) |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -271,7 +272,7 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 I test li scriviamo con JUnit 5 e stanno nella cartella `src/test/java` di ogni progetto, nello stesso package della classe che provano. Ogni caso di test ha un ID (`TC.n`, dove TC sta per *test case*, cioè caso di test), il metodo di test che lo esegue, il risultato che ci aspettiamo e il requisito che controlla. L'ultima colonna è l'esito dell'ultima esecuzione.
 
-Per ora abbiamo i test di unità sulle classi dei package `it.unibg.viavai.user` e `it.unibg.viavai.ride` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
+Per ora abbiamo i test di unità sulle classi dei package `it.unibg.viavai.user`, `it.unibg.viavai.ride` e `it.unibg.viavai.booking` del progetto `VVI_core`. Ogni classe ha la sua classe di test, con lo stesso nome più `Test` (per esempio `UserServiceTest`). In `VVI_webapp` ci sono i test del login (package `it.unibg.viavai.web`) e `ViavaiApplicationTests`, che controlla che l'applicazione parta e non prova un requisito, quindi non è in tabella. Ecco i test di `Vehicle` (classe di test `VehicleTest`):
 
 | ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
 |---|---|---|---|---|---|
@@ -498,11 +499,152 @@ Infine l'annullamento (FUN.14):
 | TC.113 | `annullaUnPassaggioPubblicato` | Si pubblica un passaggio e lo si annulla. | Lo stato del passaggio è `CANCELLED`. | FUN.14 | Passato |
 | TC.114 | `nonSiAnnullaUnPassaggioNonPubblicatoONullo` | Si annulla un passaggio che non è stato pubblicato con il servizio e poi un passaggio `null`. | Il servizio lancia `IllegalArgumentException` in tutti e due i casi. | FUN.14 | Passato |
 
-Per ora i passaggi restano in memoria e non ci sono ancora le prenotazioni, quindi annullare un passaggio non annulla ancora le prenotazioni collegate. Chi può annullare un passaggio (solo il suo conducente, NFR.4) lo controlleranno le pagine web.
+Per ora i passaggi restano in memoria. Annullare un passaggio non annulla da solo le prenotazioni collegate: lo fa `BookingService.cancelAllForRide`, che il controller chiama dopo `cancelRide` (TC.151). Chi può annullare un passaggio (solo il suo conducente, NFR.4) lo controlleranno le pagine web.
 
-Esecuzione del 14/12/2026 con `mvn clean verify` su `VVI_core`: 99 test eseguiti (23 di `user` e 76 di `ride`), 0 falliti, 0 con errori.
+I test del package `it.unibg.viavai.booking`, sempre in `VVI_core`. Cominciamo da `Booking`, la prenotazione di un posto con il suo stato (classe di test `BookingTest`). In ogni test c'è un passaggio con 2 posti offerti e una prenotazione per il lunedì e il mercoledì:
 
-Gli altri test (per esempio le prenotazioni e le notifiche) li aggiungiamo a queste tabelle man mano che li scriviamo.
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.115 | `laNuovaPrenotazioneEInStatoRichiesta` | Si crea una prenotazione per il lunedì e il mercoledì. | Lo stato è `REQUESTED` (richiesta). Passaggio, passeggero, giorni e momento della richiesta sono quelli inseriti. L'identificativo è `null`, perché la prenotazione non è ancora salvata nel database. | FUN.10 | Passato |
+| TC.116 | `iGiorniPrenotatiNonSiModificanoDallEsterno` | Si crea una prenotazione per il lunedì. Poi si aggiunge il mercoledì all'insieme di giorni usato per crearla e si prova ad aggiungere il mercoledì ai giorni della prenotazione. | I giorni della prenotazione restano solo il lunedì. Aggiungere un giorno ai giorni della prenotazione lancia `UnsupportedOperationException`. | FUN.10 | Passato |
+| TC.117 | `confermareTogliUnPostoELaPortaInConfermata` | Si conferma la prenotazione. | Lo stato è `CONFIRMED` (confermata) e i posti liberi passano da 2 a 1. | FUN.11 | Passato |
+| TC.118 | `senzaPostiLiberiNonSiConfermaELaRichiestaResta` | Si prendono i due posti del passaggio e poi si prova a confermare la prenotazione. | Il metodo lancia `IllegalStateException`. Lo stato resta `REQUESTED` e i posti liberi restano 0. | FUN.11 | Passato |
+| TC.119 | `suUnPassaggioAnnullatoNonSiConferma` | Si annulla il passaggio e poi si prova a confermare la prenotazione. | Il metodo lancia `IllegalStateException`. Lo stato resta `REQUESTED` e i posti liberi restano 2. | FUN.11, FUN.14 | Passato |
+| TC.120 | `unaPrenotazioneGiaConfermataNonSiConfermaDiNuovo` | Si conferma la prenotazione due volte. | La seconda conferma lancia `IllegalStateException`. Lo stato resta `CONFIRMED` e il posto non viene tolto due volte: i posti liberi restano 1. | FUN.11 | Passato |
+| TC.121 | `rifiutareLaPortaInRifiutataSenzaToccareIPosti` | Si rifiuta la prenotazione. | Lo stato è `REJECTED` (rifiutata) e i posti liberi restano 2. | FUN.11 | Passato |
+| TC.122 | `unaPrenotazioneConfermataNonSiRifiuta` | Si conferma la prenotazione e poi si prova a rifiutarla. | Il rifiuto lancia `IllegalStateException`. Lo stato resta `CONFIRMED` e i posti liberi restano 1. | FUN.11 | Passato |
+| TC.123 | `annullareUnaRichiestaNonCambiaIPosti` | Si annulla una prenotazione che è ancora nello stato richiesta. | Lo stato è `CANCELLED` (annullata) e i posti liberi restano 2, perché una richiesta non ha ancora tolto nessun posto. | FUN.12 | Passato |
+| TC.124 | `annullareUnaPrenotazioneConfermataLiberaIlPosto` | Si conferma la prenotazione e poi la si annulla. | Lo stato è `CANCELLED` e i posti liberi tornano a 2. | FUN.12 | Passato |
+| TC.125 | `seIlPassaggioEAnnullatoSiPuoAncoraAnnullareUnaPrenotazioneConfermata` | Si conferma la prenotazione, si annulla il passaggio e poi si annulla la prenotazione. | Lo stato della prenotazione è `CANCELLED` e i posti liberi tornano a 2. | FUN.12, FUN.14 | Passato |
+| TC.126 | `scadereLaPortaInScadutaSenzaToccareIPosti` | Si fa scadere la prenotazione. | Lo stato è `EXPIRED` (scaduta) e i posti liberi restano 2. | FUN.15 | Passato |
+| TC.127 | `unaPrenotazioneConfermataNonScade` | Si conferma la prenotazione e poi si prova a farla scadere. | Il metodo lancia `IllegalStateException` e lo stato resta `CONFIRMED`. | FUN.15 | Passato |
+| TC.128 | `dopoUnoStatoFinaleNonSiPuoPiuFareNiente` | Si portano tre prenotazioni negli stati `REJECTED`, `CANCELLED` ed `EXPIRED`. Per ognuna si prova poi a confermarla, rifiutarla, annullarla e farla scadere. | Tutte le operazioni lanciano `IllegalStateException` e lo stato non cambia. I posti liberi restano 2. | FUN.11, FUN.12, FUN.15 | Passato |
+
+Una prenotazione nasce nello stato `REQUESTED` (TC.115). Da `REQUESTED` si passa a `CONFIRMED`, `REJECTED`, `CANCELLED` o `EXPIRED`; da `CONFIRMED` si può solo annullare (TC.124, TC.122 e TC.127); gli altri stati sono finali e ogni altra operazione lancia `IllegalStateException` (TC.128). I posti liberi li gestisce la prenotazione stessa: li toglie la conferma (TC.117) e li restituisce l'annullamento di una prenotazione confermata (TC.124). Se il posto non si può togliere, la richiesta resta `REQUESTED` (TC.118 e TC.119).
+
+I test di `BookingService`, che crea le prenotazioni e le fa accettare, rifiutare, annullare o scadere (classe di test `BookingServiceTest`). Prima di ogni test ci sono un passaggio con 2 posti offerti da Seriate a Dalmine, il lunedì e il mercoledì, due passeggeri (Anna e Luca) e un osservatore che si ricorda tutti i cambi di stato che riceve. L'orologio è fermo al 14/12/2026 alle 10:00 e dove serve lo si fa andare avanti. Cominciamo dalla richiesta del posto (FUN.10):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.129 | `richiedereUnPostoCreaUnaPrenotazioneInStatoRichiesta` | Il passeggero Anna chiede un posto sul passaggio per il lunedì e il mercoledì. | Il servizio crea una prenotazione nello stato `REQUESTED`, con il passaggio, il passeggero e i due giorni scelti. Il momento della richiesta è quello dell'orologio: 14/12/2026 alle 10:00. | FUN.10 | Passato |
+| TC.130 | `laRichiestaNonTogliPostiLiberi` | Si chiede un posto sul passaggio. | I posti liberi restano 2: li toglie solo l'accettazione del conducente. | FUN.10, FUN.11 | Passato |
+| TC.131 | `piuPasseggeriPossonoRichiedereLoStessoPassaggio` | Su un passaggio con 1 solo posto offerto chiedono un posto prima Anna e poi Luca. | Tutte e due le richieste vengono create: le prenotazioni del passaggio sono 2. | FUN.10 | Passato |
+| TC.132 | `senzaPostiLiberiLaPrenotazioneNonVieneCreata` | Si prendono i due posti del passaggio e poi si chiede un posto. | Il servizio lancia `IllegalStateException`, non crea nessuna prenotazione e non avvisa nessun osservatore. | FUN.10 | Passato |
+| TC.133 | `suUnPassaggioAnnullatoLaPrenotazioneNonVieneCreata` | Si annulla il passaggio e poi si chiede un posto. | Il servizio lancia `IllegalStateException` e non crea nessuna prenotazione. | FUN.10, FUN.14 | Passato |
+| TC.134 | `iGiorniDevonoEssereTraQuelliDelPassaggio` | Si chiede un posto per il lunedì e il venerdì, ma il passaggio parte solo il lunedì e il mercoledì. | Il servizio lancia `IllegalArgumentException` e non crea nessuna prenotazione. | FUN.10 | Passato |
+| TC.135 | `servonoPassaggioPasseggeroEAlmenoUnGiorno` | Si chiede un posto senza passaggio (`null`), poi senza passeggero (`null`), poi con i giorni `null` e poi con un insieme di giorni vuoto. | Il servizio lancia `IllegalArgumentException` in tutti e quattro i casi. | FUN.10 | Passato |
+| TC.136 | `ilPasseggeroNonPuoRichiedereDueVolteLoStessoPassaggio` | Anna chiede un posto per il lunedì e poi un altro posto, per il mercoledì, sullo stesso passaggio. | La seconda richiesta lancia `IllegalStateException`: sul passaggio resta una sola prenotazione. | FUN.10 | Passato |
+| TC.137 | `dopoUnRifiutoIlPasseggeroPuoRichiedereDiNuovo` | Anna chiede un posto, il conducente rifiuta e Anna chiede di nuovo lo stesso passaggio. | La nuova richiesta viene creata nello stato `REQUESTED`: le prenotazioni del passaggio sono 2. | FUN.10, FUN.11 | Passato |
+
+Poi la risposta del conducente (FUN.11):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.138 | `accettareLaRichiestaLaConfermaETogliUnPosto` | Si chiede un posto e il conducente accetta. | La prenotazione è `CONFIRMED` e i posti liberi passano da 2 a 1. | FUN.11 | Passato |
+| TC.139 | `seIPostiSonoFinitiAccettareLanciaUnErroreELaRichiestaResta` | Su un passaggio con 1 posto offerto chiedono un posto Anna e Luca. Il conducente accetta la richiesta di Anna e poi prova ad accettare quella di Luca. | La seconda accettazione lancia `IllegalStateException`. La richiesta di Luca resta `REQUESTED`, i posti liberi restano 0 e nessun osservatore viene avvisato. | FUN.11 | Passato |
+| TC.140 | `nonSiAccettaDueVolteLaStessaRichiesta` | Il conducente accetta due volte la stessa richiesta. | La seconda accettazione lancia `IllegalStateException` e i posti liberi restano 1. | FUN.11 | Passato |
+| TC.141 | `rifiutareLaRichiestaLaPortaInRifiutata` | Si chiede un posto e il conducente rifiuta. | La prenotazione è `REJECTED` e i posti liberi restano 2. | FUN.11 | Passato |
+| TC.142 | `nonSiRifiutaUnaPrenotazioneGiaConfermata` | Il conducente accetta una richiesta e poi prova a rifiutarla. | Il rifiuto lancia `IllegalStateException` e la prenotazione resta `CONFIRMED`. | FUN.11 | Passato |
+
+Poi l'annullamento da parte del passeggero (FUN.12):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.143 | `annullareUnaPrenotazioneConfermataLiberaIlPosto` | Il conducente accetta una richiesta e poi il passeggero annulla la prenotazione. | La prenotazione è `CANCELLED` e i posti liberi tornano a 2. | FUN.12 | Passato |
+| TC.144 | `annullareUnaRichiestaNonCambiaIPosti` | Il passeggero annulla una richiesta a cui il conducente non ha ancora risposto. | La prenotazione è `CANCELLED` e i posti liberi restano 2. | FUN.12 | Passato |
+| TC.145 | `nonSiAnnullaDueVolteLaStessaPrenotazione` | Si accetta una richiesta e poi si annulla la prenotazione due volte. | Il secondo annullamento lancia `IllegalStateException` e i posti liberi restano 2: il posto non viene liberato due volte. | FUN.12 | Passato |
+| TC.146 | `ilPostoLiberatoPuoEssereAccettatoPerUnAltroPasseggero` | Su un passaggio con 1 posto offerto chiedono un posto Anna e Luca. Il conducente accetta Anna, Anna annulla e poi il conducente accetta Luca. | La prenotazione di Luca è `CONFIRMED` e i posti liberi sono 0. | FUN.11, FUN.12 | Passato |
+
+Poi l'annullamento del passaggio da parte del conducente (FUN.14):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.147 | `annullareIlPassaggioAnnullaLePrenotazioniRichiesteEConfermate` | Su un passaggio una prenotazione è confermata e un'altra è ancora richiesta. Si annulla il passaggio e poi si annullano le sue prenotazioni. | Tutte e due le prenotazioni sono `CANCELLED` e i posti liberi tornano a 2. | FUN.14 | Passato |
+| TC.148 | `annullareIlPassaggioNonToccaLeAltrePrenotazioni` | Una prenotazione del passaggio è già rifiutata e un'altra prenotazione è su un altro passaggio. Si annulla il passaggio e poi si annullano le sue prenotazioni. | La prenotazione rifiutata resta `REJECTED` e quella dell'altro passaggio resta `REQUESTED`. | FUN.14 | Passato |
+| TC.149 | `perAnnullareLePrenotazioniIlPassaggioDeveEssereGiaAnnullato` | Si prova ad annullare le prenotazioni di un passaggio che non è stato annullato. | Il metodo lancia `IllegalStateException` e la prenotazione resta `REQUESTED`. | FUN.14 | Passato |
+| TC.150 | `annullareLePrenotazioniDiUnPassaggioNulloLanciaUnErrore` | Si annullano le prenotazioni di un passaggio `null`. | Il metodo lancia `IllegalArgumentException`. | FUN.14 | Passato |
+| TC.151 | `ilControllerAnnullaPrimaIlPassaggioEPoiLePrenotazioni` | Si pubblica il passaggio con `RideService` e il conducente accetta una richiesta. Poi si annulla il passaggio con `cancelRide` e infine si chiama `cancelAllForRide`, come farà il controller. | Il passaggio è `CANCELLED`, la prenotazione è `CANCELLED` e i posti liberi tornano a 2. | FUN.14 | Passato |
+
+Poi la scadenza delle richieste (FUN.15):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.152 | `unaRichiestaSenzaRispostaDopo48OreScade` | Si chiede un posto, si fanno passare 48 ore e si fanno scadere le richieste vecchie. | La prenotazione è `EXPIRED` e i posti liberi restano 2. | FUN.15 | Passato |
+| TC.153 | `unaRichiestaDiMenoDi48OreNonScade` | Si chiede un posto, si fanno passare 47 ore e 59 minuti e si fanno scadere le richieste vecchie. | La prenotazione resta `REQUESTED`. | FUN.15 | Passato |
+| TC.154 | `scadonoSoloLeRichiesteInAttesa` | Una prenotazione è confermata e un'altra è rifiutata. Passano 72 ore e si fanno scadere le richieste vecchie. | La prenotazione confermata resta `CONFIRMED` e quella rifiutata resta `REJECTED`. | FUN.15 | Passato |
+| TC.155 | `laScadenzaVaDallaRichiestaDiOgniPrenotazione` | Anna chiede un posto, passano 30 ore, Luca chiede un posto, passano altre 30 ore e si fanno scadere le richieste vecchie. | La richiesta di Anna (vecchia di 60 ore) è `EXPIRED`. Quella di Luca (vecchia di 30 ore) resta `REQUESTED`. | FUN.15 | Passato |
+| TC.156 | `unaRichiestaScadutaNonScadeDiNuovo` | Una richiesta scade e poi si fanno scadere le richieste vecchie una seconda volta. | Il secondo giro non cambia niente e non avvisa nessun osservatore. | FUN.15 | Passato |
+
+Poi gli osservatori, che ricevono l'avviso a ogni cambio di stato (FUN.13):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.157 | `gliOsservatoriVengonoAvvisatiConLoStatoDiPrima` | Una richiesta viene accettata e poi annullata, un'altra viene rifiutata e un'altra ancora scade. | L'osservatore riceve 7 avvisi, in questo ordine: creazione (stato di prima `null`), accettazione (`REQUESTED`), annullamento (`CONFIRMED`), creazione, rifiuto (`REQUESTED`), creazione e scadenza (`REQUESTED`). | FUN.13 | Passato |
+| TC.158 | `annullareIlPassaggioAvvisaGliOsservatoriPerOgniPrenotazione` | Su un passaggio una prenotazione è confermata e un'altra è richiesta. Si annulla il passaggio e poi si annullano le sue prenotazioni. | L'osservatore riceve due avvisi: uno per la prenotazione confermata (stato di prima `CONFIRMED`) e uno per la richiesta (stato di prima `REQUESTED`). | FUN.13, FUN.14 | Passato |
+| TC.159 | `unaOperazioneFallitaNonAvvisaGliOsservatori` | Si rifiuta una richiesta e poi si prova ad accettarla e ad annullarla. | Tutte e due le operazioni lanciano `IllegalStateException` e l'osservatore non riceve nessun altro avviso. | FUN.13 | Passato |
+| TC.160 | `tuttiGliOsservatoriVengonoAvvisati` | Si registra un secondo osservatore e poi si chiede un posto. | Ognuno dei due osservatori riceve un avviso. | FUN.13 | Passato |
+| TC.161 | `unOsservatoreRegistratoDueVolteVieneAvvisatoUnaVolta` | Si registra due volte lo stesso osservatore e poi si chiede un posto. | L'osservatore riceve un solo avviso. | FUN.13 | Passato |
+| TC.162 | `nonSiRegistraUnOsservatoreNullo` | Si registra un osservatore `null`. | Il metodo lancia `IllegalArgumentException`. | FUN.13 | Passato |
+
+Infine i controlli sui dati, gli elenchi e i costruttori:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.163 | `leOperazioniVoglionoUnaPrenotazioneCreataDalServizio` | Si prova ad accettare, rifiutare e annullare una prenotazione creata fuori dal servizio e poi una prenotazione `null`. | Il servizio lancia `IllegalArgumentException` in tutti i casi. La prenotazione creata fuori dal servizio resta `REQUESTED` e i posti liberi restano 2. | FUN.11, FUN.12 | Passato |
+| TC.164 | `trovaLePrenotazioniDiUnPassaggioEDiUnPasseggero` | Anna e Luca chiedono un posto sul passaggio e Anna ne chiede uno anche su un altro passaggio. Poi si chiedono le prenotazioni del passaggio e quelle di ogni passeggero e si prova ad aggiungere una prenotazione all'elenco ottenuto. | Le prenotazioni del passaggio sono quella di Anna e quella di Luca. Anna ha le sue due e Luca la sua, sempre in ordine di creazione. Modificare l'elenco lancia `UnsupportedOperationException`. | GUI.9, GUI.10 | Passato |
+| TC.165 | `ilPasseggeroSenzaPrenotazioniHaUnElencoVuoto` | Si chiedono le prenotazioni di un passeggero e di un passaggio che non ne hanno. | Tutti e due gli elenchi sono vuoti. | GUI.9, GUI.10 | Passato |
+| TC.166 | `gliElenchiVoglionoUnPassaggioEUnPasseggero` | Si chiedono le prenotazioni di un passaggio `null` e di un passeggero `null`. | Il metodo lancia `IllegalArgumentException` in tutti e due i casi. | GUI.9, GUI.10 | Passato |
+| TC.167 | `ilServizioSenzaArgomentiUsaLOrologioDelSistema` | Si crea il servizio senza orologio e si chiede un posto. | Il momento della richiesta è compreso tra l'istante prima della richiesta e quello dopo: il servizio usa l'orologio del sistema. | FUN.10 | Passato |
+| TC.168 | `ilServizioVuoleUnOrologio` | Si crea il servizio con l'orologio `null`. | Il costruttore lancia `IllegalArgumentException`. | FUN.10 | Passato |
+
+La richiesta non toglie posti liberi (TC.130): li toglie l'accettazione del conducente, che prima controlla che ci sia ancora un posto (TC.139). Per questo più passeggeri possono chiedere lo stesso passaggio (TC.131) e il conducente ne accetta solo quanti sono i posti. Un passeggero può avere una sola prenotazione attiva (richiesta o confermata) per passaggio (TC.136) e può scegliere solo giorni in cui il passaggio parte (TC.134). Quando il conducente annulla un passaggio, il controller chiama prima `RideService.cancelRide` e poi `BookingService.cancelAllForRide` (TC.151), così il package `ride` non dipende da `booking`. Una richiesta senza risposta scade dopo 48 ore esatte (TC.152 e TC.153). Per ora le prenotazioni restano in memoria; chi può accettare o annullare una prenotazione (solo il conducente del passaggio o il passeggero che l'ha chiesta, NFR.4) lo controlleranno le pagine web.
+
+I test di `Notification`, la notifica per un utente (classe di test `NotificationTest`):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.169 | `laNotificaTieneDestinatarioTestoEMomentoDellaCreazione` | Si crea una notifica con un destinatario, il testo "La tua richiesta è stata accettata." e un momento. | La notifica ricorda destinatario, testo e momento. L'identificativo è `null`, perché la notifica non è ancora salvata nel database. | FUN.13 | Passato |
+
+Il destinatario di una notifica è il ruolo dell'utente (conducente o passeggero), non l'utente: il passaggio e la prenotazione conoscono i ruoli e ogni utente ha un solo ruolo (FUN.2). Nel diagramma delle classi il destinatario è invece `User`.
+
+I test di `NotificationService`, che a ogni cambio di stato di una prenotazione crea una notifica per il passeggero e una per il conducente (classe di test `NotificationServiceTest`). Prima di ogni test ci sono il conducente Marco, i passeggeri Anna e Luca e un passaggio da Seriate a Dalmine alle 07:30, tutti i giorni, con 2 posti offerti. Il servizio delle notifiche è registrato come osservatore del servizio delle prenotazioni, le prenotazioni sono per il lunedì e il mercoledì e l'orologio è fermo al 14/12/2026 alle 10:00. Cominciamo dai testi delle notifiche (FUN.13):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.170 | `unaNuovaRichiestaAvvisaPasseggeroEConducente` | Anna chiede un posto sul passaggio. | Anna riceve "Hai chiesto un posto sul passaggio Seriate-Dalmine alle 07:30 (lunedì, mercoledì). Il conducente deve ancora rispondere." Marco, il conducente, riceve "Hai ricevuto una richiesta di prenotazione per il passaggio Seriate-Dalmine alle 07:30 (lunedì, mercoledì)." | FUN.13 | Passato |
+| TC.171 | `accettareLaRichiestaAvvisaPasseggeroEConducente` | Marco accetta la richiesta di Anna. | Anna riceve "Il conducente ha accettato la tua richiesta per il passaggio …" e Marco riceve "Hai accettato una richiesta per il passaggio …" (con il passaggio scritto come nel test precedente). | FUN.13 | Passato |
+| TC.172 | `rifiutareLaRichiestaAvvisaPasseggeroEConducente` | Marco rifiuta la richiesta di Anna. | Anna riceve "Il conducente ha rifiutato la tua richiesta per il passaggio …" e Marco riceve "Hai rifiutato una richiesta per il passaggio …". | FUN.13 | Passato |
+| TC.173 | `seIlPasseggeroAnnullaLaPrenotazioneAvvisaPasseggeroEConducente` | Anna chiede un posto e poi annulla la prenotazione. | Anna riceve "Hai annullato la tua prenotazione per il passaggio …" e Marco riceve "Un passeggero ha annullato la prenotazione per il passaggio …". | FUN.12, FUN.13 | Passato |
+| TC.174 | `seIlConducenteAnnullaIlPassaggioAvvisaIPasseggeriEIlConducente` | Anna ha una prenotazione confermata e Luca una richiesta. Marco annulla il passaggio e poi si annullano le prenotazioni. | Anna e Luca ricevono "Il conducente ha annullato il passaggio …: la tua prenotazione è annullata." Marco riceve "Hai annullato il passaggio …: la prenotazione collegata è annullata." | FUN.13, FUN.14 | Passato |
+| TC.175 | `quandoLaRichiestaScadeAvvisaPasseggeroEConducente` | Anna chiede un posto, passano 48 ore e si fanno scadere le richieste vecchie. | Anna riceve "La tua richiesta per il passaggio … è scaduta: il conducente non ha risposto entro 48 ore." e Marco riceve "Una richiesta per il passaggio … è scaduta: non hai risposto entro 48 ore." | FUN.13, FUN.15 | Passato |
+| TC.176 | `ilTestoDiceTuttiIGiorniPrenotatiDaLunediADomenica` | Anna chiede un posto per tutti i giorni della settimana. | Il testo della notifica elenca i sette giorni, da lunedì a domenica, scritti in italiano. | FUN.13 | Passato |
+
+Poi chi vede quali notifiche (FUN.13 e GUI.11):
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.177 | `ogniUtenteVedeSoloLeSueNotifiche` | Anna chiede un posto. Poi si guardano le notifiche di Anna, di Marco e di Luca. | Anna ha 1 notifica, Marco ne ha 1 e Luca, che non c'entra, non ne ha nessuna. | FUN.13, NFR.4 | Passato |
+| TC.178 | `ogniPasseggeroVedeLeNotificheDellaPropriaPrenotazioneEIlConducenteLeVedeTutte` | Anna chiede un posto. Luca chiede un posto e Marco lo rifiuta. | Anna ha 1 notifica, Luca ne ha 2 (richiesta e rifiuto) e Marco ne ha 3. | FUN.13, NFR.4 | Passato |
+| TC.179 | `leNotificheSonoDallaPiuRecenteAllaMenoRecente` | Anna chiede un posto. Dopo un'ora Marco accetta e dopo un'altra ora Anna annulla. | Anna ha 3 notifiche, in questo ordine: annullamento, accettazione, richiesta. Il momento di creazione di ognuna è dopo quello della successiva. | FUN.13, GUI.11 | Passato |
+| TC.180 | `laNotificaHaDestinatarioEMomentoDelCambioDiStato` | Passano 5 minuti e Anna chiede un posto. | La notifica di Anna ha come destinatario il ruolo di Anna e come momento le 10:05 del 14/12/2026. La notifica di Marco ha come destinatario il ruolo di Marco. | FUN.13 | Passato |
+| TC.181 | `unaOperazioneFallitaNonCreaNotifiche` | Marco rifiuta la richiesta di Anna e poi prova ad accettarla. | L'accettazione lancia `IllegalStateException` e Anna non riceve nessuna notifica in più. | FUN.13 | Passato |
+| TC.182 | `unUtenteSenzaRuoloNonHaNotifiche` | Anna chiede un posto. Poi si guardano le notifiche di un utente senza ruolo. | L'elenco è vuoto. | FUN.13 | Passato |
+| TC.183 | `lElencoDelleNotificheNonSiModifica` | Si prova a svuotare l'elenco delle notifiche di Anna. | Il metodo lancia `UnsupportedOperationException`. | FUN.13 | Passato |
+
+Infine i dati sbagliati e i costruttori:
+
+| ID | Metodo di test | Cosa verifica | Risultato atteso | Requisito | Esito |
+|---|---|---|---|---|---|
+| TC.184 | `getNotificationsVuoleUnUtente` | Si chiedono le notifiche di un utente `null`. | Il metodo lancia `IllegalArgumentException`. | FUN.13 | Passato |
+| TC.185 | `onStatusChangedVuoleUnaPrenotazione` | Si avvisa il servizio con una prenotazione `null`. | Il metodo lancia `IllegalArgumentException`. | FUN.13 | Passato |
+| TC.186 | `ilServizioSenzaArgomentiUsaLOrologioDelSistema` | Si crea il servizio delle notifiche senza orologio e lo si avvisa di una nuova richiesta. | La notifica ha un momento di creazione che non è nel futuro: il servizio usa l'orologio del sistema. | FUN.13 | Passato |
+| TC.187 | `ilServizioVuoleUnOrologio` | Si crea il servizio delle notifiche con l'orologio `null`. | Il costruttore lancia `IllegalArgumentException`. | FUN.13 | Passato |
+
+Ogni cambio di stato crea due notifiche, una per il passeggero e una per il conducente (FUN.13): anche la scadenza di una richiesta le crea tutte e due (TC.175, FUN.15) e così l'annullamento del passaggio (TC.174, FUN.14). Un'operazione che fallisce non crea notifiche (TC.181). Le notifiche di un utente si mostrano dalla più recente alla meno recente (TC.179, GUI.11) e ognuno vede solo le sue (TC.177 e TC.178, NFR.4).
+
+Esecuzione del 15/12/2026 con JUnit in Eclipse su `VVI_core`: 172 test eseguiti (23 di `user`, 76 di `ride` e 73 di `booking`), 0 falliti, 0 con errori.
+
+Gli altri test (per esempio le pagine web dei passaggi e delle prenotazioni) li aggiungiamo a queste tabelle man mano che li scriviamo.
 
 #### 5.2 Copertura dei test
 
@@ -539,4 +681,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 15/12/2026
+Ultima modifica: 17/12/2026
