@@ -61,23 +61,55 @@ Non fanno parte della prima versione: i pagamenti dentro l'app (il passeggero pa
 
 ## A che punto siamo
 
+*Aggiornato il 17/12/2026.*
+
 | Sprint | Contenuto | Stato |
 |---|---|---|
 | 1 | Requisiti | fatto |
-| 2 | Modello e dati | in corso|
-| 3 | Servizi | da fare |
-| 4 | Interfaccia e test | da fare |
+| 2 | Modello e dati | in corso: classi, utenti, passaggi, zone e prezzo sono fatti, manca il database |
+| 3 | Servizi | in corso: passaggi, prenotazioni, notifiche, registrazione e accesso sono fatti, mancano le API REST |
+| 4 | Interfaccia e test | in corso (scadenza 20/12): ci sono tre pagine e 221 test, mancano le altre pagine |
 
 Lo stato di ogni attività si vede dalla board del progetto e dalle issue.
 
+**Cosa c'è già**
+
+- **Requisiti e diagrammi**: i requisiti e i diagrammi dei casi d'uso, delle classi, delle attività e della macchina a stati della prenotazione.
+- **`VVI_core`** (la logica, senza pagine web): utenti con il ruolo di conducente o di passeggero, pubblicazione, ricerca e annullamento dei passaggi con il controllo del prezzo massimo, zone e distanze, prenotazioni (richiesta, accettazione, rifiuto, annullamento e scadenza dopo 48 ore) e notifiche.
+- **`VVI_webapp`** (le pagine): pagina iniziale, registrazione con la scelta del ruolo, accesso e uscita. Le password sono cifrate.
+- **Test**: 221 test automatici con JUnit 5 (172 in `VVI_core` e 49 in `VVI_webapp`), tutti superati il 16/12/2026.
+- **Documentazione**: introduzione, gestione del progetto, requisiti e casi di test.
+
+**Cosa manca ancora**
+
+- Le pagine per pubblicare e cercare i passaggi, chiedere un posto e accettare o rifiutare le richieste. Per ora questa logica è solo in `VVI_core` e si prova con i test.
+- Il database: per ora utenti e dati stanno in memoria e si perdono quando l'applicazione si ferma. È previsto H2.
+- Le API REST, le notifiche nelle pagine e la traduzione in italiano e in inglese.
+- I diagrammi di sequenza e di comunicazione.
+- Nella documentazione: i casi di test di prenotazioni e accesso, il design e la manutenzione.
+
 ## Come avviare il progetto
 
-Il codice non c'è ancora: lo aggiungeremo negli sprint 2 e 3. Quando sarà pronto, spiegheremo qui come avviarlo. Serviranno solo **Java** e **Maven**, senza installare altro.
+Servono solo **Java 17** (o più recente) e **Maven**. La prima volta serve internet, perché Maven scarica le librerie. Dalla cartella principale del repository:
+
+```bash
+cd codice/VVI_core
+mvn install
+cd ../VVI_webapp
+mvn spring-boot:run
+```
+
+Il primo comando prepara `VVI_core` ed esegue i suoi test, il secondo avvia l'applicazione. Poi apri http://localhost:8080 nel browser. Per fermare l'applicazione premi `Ctrl+C`.
+
+Per eseguire i test e produrre il report di copertura (JaCoCo) basta `mvn verify` dentro la cartella di ciascun progetto: il report è in `target/site/jacoco/index.html`.
 
 ## Struttura del repository
 
 ```text
 .
+├── codice
+│   ├── VVI_core                 logica di Viavai: utenti, passaggi, prenotazioni, notifiche e i loro test
+│   └── VVI_webapp               applicazione web: pagine JSP, registrazione e accesso
 ├── Documenti
 │   ├── ProjectPlan.md           project plan
 │   ├── Viavai_ProjectPlan.pdf   project plan in PDF
@@ -86,7 +118,7 @@ Il codice non c'è ancora: lo aggiungeremo negli sprint 2 e 3. Quando sarà pron
 │   ├── immagini                 logo e immagini dei diagrammi
 │   └── uml                      progetti StarUML e descrizione dei diagrammi
 └── README.md
-```
+``
 
 ## Il team
 
