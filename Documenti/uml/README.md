@@ -7,6 +7,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 * `usecase.mdj`: diagramma dei casi d'uso (Meriame)
 * `class.mdj`: diagramma delle classi (utenti e ruoli, passaggi e prezzo, prenotazioni e notifiche)
 * `activity.mdj`: diagramma delle attività (Zineb C.)
+* `statemachine_booking.mdj`: diagramma di macchina a stati della prenotazione (Meriame)
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -18,7 +19,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 |---|---|---|---|
 | Casi d'uso | Meriame | 1 | fatto |
 | Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | fatto |
-| Macchina a stati (prenotazione) | Meriame | 2 | da fare |
+| Macchina a stati (prenotazione) | Meriame | 2 | fatto |
 | Attività | Zineb C. | 2 | fatto |
 | Sequenza | Zineb M. | 3 | da fare |
 | Comunicazione | Zineb M. | 3 | da fare |
@@ -88,3 +89,41 @@ Il diagramma racconta il percorso di una prenotazione, dalla ricerca del passagg
 * **Risposta del conducente (FUN.11, FUN.15):** il conducente guarda la richiesta e può accettare, rifiutare o non rispondere. Se accetta, Viavai controlla di nuovo i posti: se non ce ne sono più, mostra un errore al conducente e la richiesta resta `REQUESTED`; se c'è ancora un posto, la prenotazione diventa `CONFIRMED` e i posti liberi diminuiscono (le due azioni sono in parallelo). Se rifiuta, la prenotazione diventa `REJECTED`. Se non risponde entro 48 ore, diventa `EXPIRED`.
 * **Risposta al passeggero (FUN.13):** quando la richiesta è confermata, rifiutata o scaduta, Viavai avvisa il passeggero. Se è rifiutata o scaduta, il passeggero può cercare un altro passaggio. Se è confermata, può tenere la prenotazione.
 * **Annullamento (FUN.12):** prima della partenza il passeggero può annullare la prenotazione. Viavai la porta a `CANCELLED`, libera il posto e avvisa il conducente.
+
+### Diagramma di Macchina a Stati (State Machine Diagram)
+
+![Diagramma di macchina a stati della prenotazione](../immagini/StateMachine_Booking.png)
+
+Il diagramma descrive come cambia lo stato di una prenotazione (`Booking`). Gli stati sono i 5 di `BookingStatus`: `REQUESTED`, `CONFIRMED`, `REJECTED`, `CANCELLED` ed `EXPIRED`. Le transizioni sono scritte come `evento [condizione] / azione` e sono quelle del codice del package `booking`.
+
+**Come nasce una prenotazione.** Dallo stato iniziale la transizione `/ requestSeat()` arriva a una scelta (il rombo, *choice* in UML):
+
+* se la richiesta è valida (`[valid request]`) la prenotazione nasce in `REQUESTED`;
+* altrimenti (`[else]`) `BookingService.requestSeat` lancia un'eccezione e non crea niente: il diagramma finisce nello stato di terminazione (la ×).
+
+La nota A del diagramma elenca le condizioni di una richiesta valida: il passaggio è `ACTIVE` e ha posti liberi, i giorni scelti sono giorni del passaggio e il passeggero non ha già una prenotazione `REQUESTED` o `CONFIRMED` per quel passaggio.
+
+**Le transizioni.** La colonna "Chi" dice chi fa l'azione che fa cambiare stato.
+
+| Da | A | Evento [condizione] / azione | Chi | Nel codice |
+|---|---|---|---|---|
+| stato iniziale | scelta | `/ requestSeat()` | passeggero | `BookingService.requestSeat` (FUN.10) |
+| scelta | `REQUESTED` | `[valid request]` | sistema | la prenotazione viene creata |
+| scelta | terminazione | `[else] / throw exception` | sistema | nessuna prenotazione, arriva un'eccezione |
+| `REQUESTED` | `CONFIRMED` | `confirm() [seat available] / takeSeat()` | conducente | `BookingService.accept`, che chiama `Booking.confirm` (FUN.11) |
+| `REQUESTED` | `REQUESTED` | `confirm() [else] / throw IllegalStateException` | conducente | la conferma è rifiutata e la prenotazione resta `REQUESTED` |
+| `REQUESTED` | `REJECTED` | `reject()` | conducente | `BookingService.reject` (FUN.11) |
+| `REQUESTED` | `CANCELLED` | `cancel(), rideCancelled()` | passeggero o conducente | `BookingService.cancel` (FUN.12) oppure `BookingService.cancelAllForRide` (FUN.14) |
+| `REQUESTED` | `EXPIRED` | `after(48 h)` | sistema | `BookingService.expireOldRequests` (FUN.15) |
+| `CONFIRMED` | `CANCELLED` | `cancel(), rideCancelled() / releaseSeat()` | passeggero o conducente | come sopra, e il posto torna libero |
+| `REJECTED`, `CANCELLED`, `EXPIRED` | stato finale | nessuna | - | la prenotazione non cambia più |
+
+Cose da sapere:
+
+* **La richiesta non occupa il posto.** Il posto si occupa alla conferma (`takeSeat()`) e si libera solo se si annulla una prenotazione `CONFIRMED` (`releaseSeat()`). `[seat available]` vuol dire passaggio `ACTIVE` e posti liberi maggiori di 0 (lo controlla `Ride.takeSeat`): se manca, `confirm()` lancia `IllegalStateException` e la prenotazione resta `REQUESTED`. È la freccia che esce da `REQUESTED` e rientra in `REQUESTED`.
+* **`rideCancelled()`** è `BookingService.cancelAllForRide`, che si chiama dopo l'annullamento del passaggio (FUN.14): porta a `CANCELLED` sia le prenotazioni `REQUESTED` sia quelle `CONFIRMED`, le altre non cambiano.
+* **Stati finali.** `REJECTED`, `CANCELLED` ed `EXPIRED` portano allo stato finale: la prenotazione resta nell'elenco ma non cambia più, e ogni operazione lancia `IllegalStateException`. Da `CONFIRMED` si può solo annullare: `confirm()`, `reject()` ed `expire()` lanciano `IllegalStateException`.
+* **Evento temporale.** `after(48 h)` è un evento temporale di UML: la richiesta scade quando sono passate 48 ore dall'invio (`REQUEST_VALIDITY`).
+* **Notifiche.** A ogni cambio di stato, anche alla creazione, `BookingService` chiama `BookingObserver.onStatusChanged` e `NotificationService` avvisa passeggero e conducente (FUN.13).
+* **Le note del diagramma** sono tre: la A spiega le condizioni di `requestSeat`, la B spiega `[seat available]`, la C spiega le notifiche, `rideCancelled()` e le operazioni non permesse.
+* **Requisiti:** FUN.10 (richiesta del posto), FUN.11 (accettare o rifiutare), FUN.12 (annullare la prenotazione), FUN.13 (notifiche), FUN.14 (annullare il passaggio) e FUN.15 (scadenza delle richieste).
