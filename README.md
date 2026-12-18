@@ -105,7 +105,7 @@ Per eseguire i test e produrre il report di copertura (JaCoCo) basta `mvn verify
 
 ## Struttura del repository
 
-```text
+<pre>
 .
 ├── codice
 │   ├── VVI_core                 logica di Viavai: utenti, passaggi, prenotazioni, notifiche e i loro test
@@ -118,7 +118,7 @@ Per eseguire i test e produrre il report di copertura (JaCoCo) basta `mvn verify
 │   ├── immagini                 logo e immagini dei diagrammi
 │   └── uml                      progetti StarUML e descrizione dei diagrammi
 └── README.md
-``
+</pre>
 
 ## Il team
 
