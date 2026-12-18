@@ -8,6 +8,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 * `class.mdj`: diagramma delle classi (utenti e ruoli, passaggi e prezzo, prenotazioni e notifiche)
 * `activity.mdj`: diagramma delle attività (Zineb C.)
 * `statemachine_booking.mdj`: diagramma di macchina a stati della prenotazione (Meriame)
+* `sequence.mdj`: diagramma di sequenza della richiesta e dell'accettazione di un posto (Zineb M.)
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -21,7 +22,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Classi | Meriame (utenti e ruoli), Zineb M. (passaggi, zone e prezzo), Zineb C. (prenotazioni e notifiche) | 2 | fatto |
 | Macchina a stati (prenotazione) | Meriame | 2 | fatto |
 | Attività | Zineb C. | 2 | fatto |
-| Sequenza | Zineb M. | 3 | da fare |
+| Sequenza | Zineb M. | 3 | fatto |
 | Comunicazione | Zineb M. | 3 | da fare |
 | Componenti | Zineb C. | da decidere | da fare |
 | Package | Meriame | da decidere | da fare |
@@ -127,3 +128,44 @@ Cose da sapere:
 * **Notifiche.** A ogni cambio di stato, anche alla creazione, `BookingService` chiama `BookingObserver.onStatusChanged` e `NotificationService` avvisa passeggero e conducente (FUN.13).
 * **Le note del diagramma** sono tre: la A spiega le condizioni di `requestSeat`, la B spiega `[seat available]`, la C spiega le notifiche, `rideCancelled()` e le operazioni non permesse.
 * **Requisiti:** FUN.10 (richiesta del posto), FUN.11 (accettare o rifiutare), FUN.12 (annullare la prenotazione), FUN.13 (notifiche), FUN.14 (annullare il passaggio) e FUN.15 (scadenza delle richieste).
+
+ ### Diagramma di Sequenza (Sequence Diagram)
+
+![Diagramma di sequenza della richiesta e dell'accettazione di un posto](../immagini/Sequence_Booking.png)
+
+Il diagramma racconta due momenti della vita di una prenotazione, uno dopo l'altro: la richiesta del posto da parte del passeggero (fase 1, FUN.10) e l'accettazione da parte del conducente (fase 2, FUN.11). I messaggi sono numerati da 1 a 14 e corrispondono alle chiamate del codice del package `booking`.
+
+Le linee di vita sono `Passenger` e `Driver` (gli attori), `BookingService`, `Ride`, `Booking`, `NotificationService` e `Notification`. `Booking` e `Notification` sono disegnati più in basso, perché vengono creati durante la scena (messaggi `«create»`).
+
+**Fase 1: richiesta del posto (FUN.10).**
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 1 | `Passenger` → `BookingService` | `requestSeat(ride, passenger, days)` | `BookingService.requestSeat` |
+| 2 | `BookingService` → `Ride` | `freeSeats = getFreeSeats()` | si controllano i posti liberi |
+| 3 | `BookingService` → `Booking` | `«create» Booking(ride, passenger, days, requestedAt)` | se `freeSeats > 0` nasce la prenotazione, nello stato `REQUESTED` |
+| 4 | `BookingService` → `BookingService` | `notifyObservers(booking, null)` | gli osservatori vengono avvisati, lo stato di prima è `null` |
+| 5 | `BookingService` → `NotificationService` | `onStatusChanged(booking, null)` | una chiamata per ogni osservatore (il `loop` del diagramma) |
+| 6 | `NotificationService` → `Notification` | `«create» Notification(recipient, text, createdAt)` | crea due notifiche, una per il passeggero e una per il conducente (FUN.13) |
+| 7 | `BookingService` → `Passenger` | `booking` | la prenotazione creata torna al passeggero |
+| 8 | `BookingService` → `Passenger` | `IllegalStateException` | `[else]`: se non ci sono posti liberi la prenotazione non viene creata |
+
+**Fase 2: accettazione del conducente (FUN.11).**
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 9 | `Driver` → `BookingService` | `accept(booking)` | `BookingService.accept`, che non restituisce niente |
+| 10 | `BookingService` → `Booking` | `confirm()` | `Booking.confirm` controlla che la prenotazione sia `REQUESTED` |
+| 11 | `Booking` → `Ride` | `takeSeat()` | `Ride.takeSeat` toglie un posto libero, poi la prenotazione diventa `CONFIRMED` |
+| 12 | `BookingService` → `BookingService` | `notifyObservers(booking, REQUESTED)` | gli osservatori vengono avvisati, lo stato di prima è `REQUESTED` |
+| 13 | `BookingService` → `NotificationService` | `onStatusChanged(booking, REQUESTED)` | crea di nuovo le due notifiche (FUN.13) |
+| 14 | `BookingService` → `Driver` | `IllegalStateException` | `[else]`: la conferma non va a buon fine e la prenotazione resta `REQUESTED` |
+
+Cose da sapere:
+
+* **La richiesta non occupa il posto.** Il posto si toglie solo quando il conducente accetta (messaggio 11).
+* **Altri controlli di `requestSeat`.** Prima di creare la prenotazione, `requestSeat` controlla anche che i giorni scelti siano giorni del passaggio, che il passaggio sia `ACTIVE` e che il passeggero non abbia già una prenotazione `REQUESTED` o `CONFIRMED` per quel passaggio. Se un controllo non va, lancia un'eccezione (lo dice una nota del diagramma).
+* **Quando l'accettazione non riesce.** L'`IllegalStateException` del messaggio 14 la lancia `Booking.confirm`, se la prenotazione non è più `REQUESTED`, oppure `Ride.takeSeat`, se il passaggio è annullato o i posti sono finiti. In tutti i casi lo stato non cambia (nota nel diagramma).
+* **Observer.** `BookingService` avvisa i `BookingObserver` registrati e `NotificationService` è uno di questi: a ogni cambio di stato crea una notifica per il passeggero e una per il conducente (note nel diagramma).
+* **Cosa non è disegnato.** Il diagramma non mostra le pagine web: chi può fare cosa (per esempio che solo il conducente del passaggio possa accettare una richiesta, NFR.4) si controlla lì.
+* **Requisiti:** FUN.10 (richiesta del posto), FUN.11 (accettazione) e FUN.13 (notifiche).
