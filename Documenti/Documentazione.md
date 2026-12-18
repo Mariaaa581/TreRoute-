@@ -27,6 +27,7 @@ Storico delle versioni:
 | 0.7 | Aggiunti nel capitolo 5 i casi di test dell'utente (TC.1–23) e del login (TC.24–38) |
 | 0.8 | Aggiunti nel capitolo 5 i casi di test dei passaggi, delle zone e del prezzo massimo (TC.39–114) |
 | 0.9 | Aggiunti nel capitolo 5 i casi di test delle prenotazioni e delle notifiche (TC.115–187) |
+| 0.10 | Aggiornata nel capitolo 5 la copertura dei test (5.2) con i package ride e booking, i numeri di VVI_webapp e il nuovo screenshot del report |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -652,19 +653,30 @@ Misuriamo la copertura con JaCoCo (versione 0.8.16), che è già configurato nei
 
 La cartella `target` non è nel repository (la ignora il `.gitignore`), quindi chiunque nel gruppo può rigenerare il report sul proprio computer.
 
-Risultati dell'esecuzione del 09/12/2026 su `VVI_core`, che per ora contiene solo la classe `Vehicle`:
+Risultati dell'esecuzione del 18/12/2026 su `VVI_core`, che ora contiene i package `user`, `ride` e `booking` (172 test, tutti passati):
 
-| Misura | Coperti | Totali | Copertura |
-|---|---|---|---|
-| Istruzioni | 32 | 35 | 91% |
-| Rami | 2 | 2 | 100% |
-| Righe | 11 | 13 | 85% |
-| Metodi | 5 | 6 | 83% |
-| Classi | 1 | 1 | 100% |
+| Package | Istruzioni | Rami | Righe | Metodi | Classi |
+|---|---|---|---|---|---|
+| `user` | 183 su 196 (93,4%) | 12 su 16 (75,0%) | 60 su 66 (90,9%) | 29 su 31 (93,5%) | 6 su 6 (100%) |
+| `ride` | 833 su 836 (99,6%) | 122 su 124 (98,4%) | 199 su 200 (99,5%) | 62 su 63 (98,4%) | 8 su 8 (100%) |
+| `booking` | 752 su 752 (100%) | 100 su 100 (100%) | 177 su 177 (100%) | 43 su 43 (100%) | 5 su 5 (100%) |
+| Totale | 1768 su 1784 (99,1%) | 234 su 240 (97,5%) | 436 su 443 (98,4%) | 134 su 137 (97,8%) | 19 su 19 (100%) |
 
-![Report JaCoCo di VVI_core](immagini/Copertura_VVI_core.png)
+![Report JaCoCo di VVI_core del 18/12/2026](immagini/Copertura_VVI_core_18-12.png)
 
-*Report JaCoCo di VVI_core, generato il 09/12/2026.*
+*Report JaCoCo di VVI_core generato il 18/12/2026, con i package `user`, `ride` e `booking`.*
+
+![Report JaCoCo di VVI_core del 09/12/2026](immagini/Copertura_VVI_core.png)
+
+*Report JaCoCo di VVI_core della prima esecuzione (09/12/2026), quando conteneva solo la classe `Vehicle`.*
+
+Le percentuali sono arrotondate al primo decimale. Le istruzioni sono quelle del bytecode Java e i rami sono le strade di un `if` o di una condizione con `&&` o `||`. Il report JaCoCo mostra solo la parte intera della percentuale (per esempio 99% per `ride`, che nella tabella è 99,6%).
+
+Nel package `ride` i test non eseguono tre cose. La prima è il metodo `ZoneDistance.getId()`, che restituisce l'identificativo. Le altre due sono casi di condizioni con `&&`: in `RideService.search` nessun test cerca un passaggio con la stessa zona di partenza ma con una zona di arrivo diversa, e in `ZoneDistanceTable.getKm` nessun test chiede la distanza di una coppia che non è in tabella e in cui la zona di arrivo è la prima zona di un'altra riga. Il package `booking` è coperto al 100%. Nel package `user` mancano i costruttori senza parametri di `User` e `Vehicle`, che hanno il corpo vuoto, e alcuni controlli sui valori `null` in `UserService` (`register`, `addVehicle` e `findByEmail`).
+
+`VVI_webapp` ha un report suo: i suoi 49 test, sulle pagine di registrazione, accesso e uscita e sulla pagina iniziale, coprono il 98,7% delle istruzioni (388 su 393) e il 94,4% dei rami (34 su 36).
+
+Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma non c'è un controllo automatico: la build non fallisce se la copertura è più bassa. I quattro servizi (`UserService`, `RideService`, `BookingService` e `NotificationService`) coprono almeno il 90% delle istruzioni, quindi l'obiettivo è raggiunto. Aggiorniamo questa tabella quando aggiungiamo altri test.
 
 Le percentuali sono arrotondate. Le istruzioni sono quelle del bytecode Java e i rami sono le due strade di un `if`. L'unico `if` della classe, il controllo sui posti, è provato da entrambe le parti: con 2 posti (TC.2) e con 1 posto (TC.3). Per questo i rami sono tutti coperti.
 
@@ -681,4 +693,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 17/12/2026
+Ultima modifica: 18/12/2026
