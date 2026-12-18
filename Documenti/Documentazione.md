@@ -670,23 +670,6 @@ Risultati dell'esecuzione del 18/12/2026 su `VVI_core`, che ora contiene i packa
 
 *Report JaCoCo di VVI_core della prima esecuzione (09/12/2026), quando conteneva solo la classe `Vehicle`.*
 
-Le percentuali sono arrotondate al primo decimale. Le istruzioni sono quelle del bytecode Java e i rami sono le strade di un `if` o di una condizione con `&&` o `||`. Il report JaCoCo mostra solo la parte intera della percentuale (per esempio 99% per `ride`, che nella tabella è 99,6%).
-
-Nel package `ride` i test non eseguono tre cose. La prima è il metodo `ZoneDistance.getId()`, che restituisce l'identificativo. Le altre due sono casi di condizioni con `&&`: in `RideService.search` nessun test cerca un passaggio con la stessa zona di partenza ma con una zona di arrivo diversa, e in `ZoneDistanceTable.getKm` nessun test chiede la distanza di una coppia che non è in tabella e in cui la zona di arrivo è la prima zona di un'altra riga. Il package `booking` è coperto al 100%. Nel package `user` mancano i costruttori senza parametri di `User` e `Vehicle`, che hanno il corpo vuoto, e alcuni controlli sui valori `null` in `UserService` (`register`, `addVehicle` e `findByEmail`).
-
-`VVI_webapp` ha un report suo: i suoi 49 test, sulle pagine di registrazione, accesso e uscita e sulla pagina iniziale, coprono il 98,7% delle istruzioni (388 su 393) e il 94,4% dei rami (34 su 36).
-
-Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma non c'è un controllo automatico: la build non fallisce se la copertura è più bassa. I quattro servizi (`UserService`, `RideService`, `BookingService` e `NotificationService`) coprono almeno il 90% delle istruzioni, quindi l'obiettivo è raggiunto. Aggiorniamo questa tabella quando aggiungiamo altri test.
-
-Le percentuali sono arrotondate. Le istruzioni sono quelle del bytecode Java e i rami sono le due strade di un `if`. L'unico `if` della classe, il controllo sui posti, è provato da entrambe le parti: con 2 posti (TC.2) e con 1 posto (TC.3). Per questo i rami sono tutti coperti.
-
-L'unica parte che nessun test esegue è il costruttore senza parametri `Vehicle()`, generato da StarUML: ha il corpo vuoto, quindi non c'è niente da controllare.
-
-`VVI_webapp` ha un report suo, ma per ora contiene solo la pagina iniziale e un test che controlla l'avvio dell'applicazione: la sua copertura non è significativa e per ora non la riportiamo.
-
-Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma non c'è un controllo automatico: la build non fallisce se la copertura è più bassa. I servizi non sono ancora scritti, quindi per ora questo valore non si può misurare. Aggiorniamo questa tabella quando aggiungiamo i test dei servizi.
-
-
 ## 6. Manutenzione
 #### 6.1 Refactoring
 *Da completare.*
