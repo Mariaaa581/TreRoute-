@@ -224,3 +224,51 @@ I colori sono gli stessi del diagramma delle classi: azzurro per il package `use
 | 9a | `RideService` → `Driver` | `[price <= max] ride` | il passaggio è pubblicato; un prezzo uguale al massimo va bene (FUN.7) |
 | 9b | `RideService` → `Driver` | `[else] IllegalArgumentException` | il prezzo supera il massimo e il passaggio non viene salvato (FUN.7, NFR.3) |
 | 10 | `Passenger` → `RideService` | `rides = search(from, to, day, time)` | cerca da zero a due passaggi con posti liberi (FUN.9); può farlo anche un visitatore senza account |
+
+**Richiesta, accettazione e notifiche (FUN.10, FUN.11, FUN.13).**
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 11 | `Passenger` → `BookingService` | `requestSeat(ride, passenger, days)` | `BookingService.requestSeat` (FUN.10), come nel diagramma di sequenza |
+| 11.1 | `BookingService` → `Ride` | `freeSeats = getFreeSeats()` | controlla che ci siano posti liberi; la richiesta non li toglie |
+| 11.2 | `BookingService` → `Booking` | `«create» Booking(ride, passenger, days, requestedAt)` | se c'è posto nasce la prenotazione, nello stato `REQUESTED` |
+| 11.3 | `BookingService` → `NotificationService` | `onStatusChanged(booking, null)` | Observer: nel codice passa da `notifyObservers` (FUN.13); lo stato di prima è `null` perché la prenotazione è nuova |
+| 11.3.1 | `NotificationService` → `Notification` | `«create» Notification(recipient, text, createdAt)` | nascono due notifiche, una per il passeggero e una per il conducente |
+| 12 | `BookingService` → `Passenger` | `booking` | la prenotazione creata torna al passeggero |
+| 13 | `Driver` → `BookingService` | `requests = getBookingsForRide(ride)` | il conducente vede le richieste dei suoi passaggi (FUN.11) |
+| 14 | `Driver` → `BookingService` | `accept(booking)` | `BookingService.accept` (FUN.11) |
+| 14.1 | `BookingService` → `Booking` | `confirm()` | la prenotazione passa a `CONFIRMED` |
+| 14.1.1 | `Booking` → `Ride` | `takeSeat()` | il passaggio toglie un posto libero: il posto si occupa solo qui |
+| 14.2 | `BookingService` → `NotificationService` | `onStatusChanged(booking, REQUESTED)` | lo stato di prima è `REQUESTED` |
+| 14.2.1 | `NotificationService` → `Notification` | `«create» Notification(recipient, text, createdAt)` | di nuovo due notifiche, una per ognuno |
+| 15 | `Passenger` → `NotificationService` | `notifications = getNotifications(user)` | il passeggero legge le sue notifiche, dalla più recente (FUN.13); le legge allo stesso modo anche il conducente |
+
+**Altre azioni (FUN.11, FUN.12, FUN.14, FUN.15).** Ognuna parte da una situazione diversa.
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 16 | `Driver` → `BookingService` | `reject(booking)` | il conducente rifiuta la richiesta (FUN.11) |
+| 16.1 | `BookingService` → `Booking` | `reject()` | la prenotazione passa a `REJECTED` |
+| 16.2 | `BookingService` → `NotificationService` | `onStatusChanged(booking, REQUESTED)` | notifica come in 11.3 e 11.3.1 (FUN.13) |
+| 17 | `Passenger` → `BookingService` | `bookings = getBookingsForPassenger(passenger)` | il passeggero vede le sue prenotazioni (FUN.12) |
+| 18 | `Passenger` → `BookingService` | `cancel(booking)` | il passeggero annulla la prenotazione (FUN.12) |
+| 18.1 | `BookingService` → `Booking` | `cancel()` | la prenotazione passa a `CANCELLED` |
+| 18.1.1 | `Booking` → `Ride` | `[confirmed] releaseSeat()` | se la prenotazione era confermata, il posto torna libero (FUN.12) |
+| 18.2 | `BookingService` → `NotificationService` | `onStatusChanged(booking, previous)` | notifica come in 11.3 e 11.3.1; lo stato di prima è `REQUESTED` o `CONFIRMED` |
+| 19 | `Driver` → `RideService` | `cancelRide(ride)` | il conducente annulla il passaggio (FUN.14) |
+| 19.1 | `RideService` → `Ride` | `cancel()` | il passaggio passa a `CANCELLED` |
+| 20 | `Driver` → `BookingService` | `cancelAllForRide(ride)` | dopo `cancelRide` annulla le prenotazioni richieste o confermate del passaggio (FUN.14) |
+| 20.1 | `BookingService` → `Booking` | `*[each active booking] cancel()` | per ogni prenotazione richiesta o confermata del passaggio |
+| 20.2 | `BookingService` → `NotificationService` | `onStatusChanged(booking, previous)` | notifica come in 11.3 e 11.3.1: avvisa i passeggeri (FUN.14) |
+| 21 | `BookingService` → `BookingService` | `expireOldRequests()` | le richieste senza risposta da 48 ore passano a `EXPIRED` (FUN.15); oggi non lo chiama nessuno, lo farà un timer dell'applicazione web |
+| 21.1 | `BookingService` → `Booking` | `*[request older than 48 h] expire()` | per ogni richiesta ancora senza risposta dopo 48 ore |
+| 21.2 | `BookingService` → `NotificationService` | `onStatusChanged(booking, REQUESTED)` | notifica come in 11.3 e 11.3.1: avvisa il passeggero (FUN.15) |
+
+Cose da sapere:
+
+* **Come si legge un numero.** Un numero con i punti, come 11.3.1, è una chiamata fatta durante il messaggio con il numero prima: la 11.3.1 nasce mentre si esegue la 11.3. Le lettere 9a e 9b sono le due risposte possibili al messaggio 9. Tra parentesi quadre c'è la condizione perché il messaggio parta e l'asterisco vuol dire che il messaggio si ripete.
+* **Pattern.** Builder (`RideBuilder`, messaggi 6-7), Strategy (`CostSharingPricingStrategy`, messaggio 8.2), Singleton (`ZoneDistanceTable`, messaggio 8.1) e Observer (`NotificationService`, messaggio 11.3).
+* **Eccezioni.** Se l'email è già usata, `register` lancia `IllegalArgumentException` (FUN.1). Se i posti sono finiti, `requestSeat` e `accept` lanciano `IllegalStateException`: si vede nel diagramma di sequenza (suoi messaggi 8 e 14).
+* **Cosa non è disegnato.** Le pagine web, il database H2 (oggi i dati stanno in memoria, per questo il messaggio 9.1 è un `rides.add`) e FUN.16, che è un could have e non è nella prima versione.
+* **Le note** del diagramma sono sei e spiegano lo scenario, la registrazione, il Builder, il prezzo e la ricerca, l'Observer e le azioni dei messaggi 16-21.
+* **Requisiti:** FUN.1-FUN.15, NFR.3 (il prezzo è controllato anche dall'API REST) e NFR.4 (registrazione e accesso con Spring Security).
