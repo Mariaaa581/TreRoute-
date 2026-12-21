@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio delle prenotazioni: crea le richieste di posto e le fa accettare, rifiutare, annullare o scadere
@@ -23,6 +25,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * ma la prenotazione ha già cambiato stato.
  */
 public class BookingService {
+
+    /** Il registro dei messaggi di log di questo servizio (NFR.8). */
+    private static final Logger LOG = LogManager.getLogger(BookingService.class);
 
     /** Tempo dopo cui una richiesta senza risposta scade (FUN.15). */
     private static final Duration REQUEST_VALIDITY = Duration.ofHours(48);
@@ -92,18 +97,22 @@ public class BookingService {
             throw new IllegalArgumentException("Il passaggio non parte in tutti i giorni scelti");
         }
         if (ride.getStatus() != RideStatus.ACTIVE) {
+            LOG.warn("Richiesta rifiutata: il passaggio {} è annullato", route(ride));
             throw new IllegalStateException("Il passaggio è annullato");
         }
         if (ride.getFreeSeats() == 0) {
+            LOG.warn("Richiesta rifiutata: il passaggio {} non ha posti liberi", route(ride));
             throw new IllegalStateException("Non ci sono posti liberi");
         }
         for (Booking existing : bookings) {
             if (existing.getRide() == ride && existing.getPassenger() == passenger && isActive(existing)) {
+                LOG.warn("Richiesta rifiutata: il passeggero ha già una prenotazione sul passaggio {}", route(ride));
                 throw new IllegalStateException("Il passeggero ha già una prenotazione per questo passaggio");
             }
         }
         Booking booking = new Booking(ride, passenger, days, LocalDateTime.now(clock));
         bookings.add(booking);
+        LOG.info("Richiesta di un posto sul passaggio {} (giorni scelti: {})", route(ride), days.size());
         notifyObservers(booking, null);
         return booking;
     }
@@ -121,6 +130,8 @@ public class BookingService {
     public void accept(Booking booking) {
         BookingStatus previous = known(booking).getStatus();
         booking.confirm();
+        LOG.info("Richiesta accettata sul passaggio {} (posti liberi: {})", route(booking.getRide()),
+                booking.getRide().getFreeSeats());
         notifyObservers(booking, previous);
     }
 
@@ -135,6 +146,7 @@ public class BookingService {
     public void reject(Booking booking) {
         BookingStatus previous = known(booking).getStatus();
         booking.reject();
+        LOG.info("Richiesta rifiutata dal conducente sul passaggio {}", route(booking.getRide()));
         notifyObservers(booking, previous);
     }
 
@@ -150,6 +162,7 @@ public class BookingService {
     public void cancel(Booking booking) {
         BookingStatus previous = known(booking).getStatus();
         booking.cancel();
+        LOG.info("Prenotazione annullata sul passaggio {} (stato di prima: {})", route(booking.getRide()), previous);
         notifyObservers(booking, previous);
     }
 
@@ -170,13 +183,16 @@ public class BookingService {
         if (ride.getStatus() != RideStatus.CANCELLED) {
             throw new IllegalStateException("Il passaggio non è annullato: prima va annullato il passaggio");
         }
+        int cancelled = 0;
         for (Booking booking : bookings) {
             if (booking.getRide() == ride && isActive(booking)) {
                 BookingStatus previous = booking.getStatus();
                 booking.cancel();
+                cancelled++;
                 notifyObservers(booking, previous);
             }
         }
+        LOG.info("Prenotazioni annullate per il passaggio {}: {}", route(ride), cancelled);
     }
 
     /**
@@ -186,12 +202,19 @@ public class BookingService {
      */
     public void expireOldRequests() {
         LocalDateTime now = LocalDateTime.now(clock);
+        int expired = 0;
         for (Booking booking : bookings) {
             if (booking.getStatus() == BookingStatus.REQUESTED
                     && !booking.getRequestedAt().plus(REQUEST_VALIDITY).isAfter(now)) {
                 booking.expire();
+                expired++;
                 notifyObservers(booking, BookingStatus.REQUESTED);
             }
+        }
+        if (expired > 0) {
+            LOG.info("Richieste scadute perché senza risposta da 48 ore: {}", expired);
+        } else {
+            LOG.debug("Nessuna richiesta da far scadere");
         }
     }
 
@@ -236,7 +259,14 @@ public class BookingService {
         return booking.getStatus() == BookingStatus.REQUESTED || booking.getStatus() == BookingStatus.CONFIRMED;
     }
 
+    /** Descrive la tratta di un passaggio per i messaggi di log, per esempio "Seriate-Dalmine". */
+    private static String route(Ride ride) {
+        return ride.getDepartureZone().getName() + "-" + ride.getArrivalZone().getName();
+    }
+
     private void notifyObservers(Booking booking, BookingStatus previous) {
+        LOG.debug("Avviso gli osservatori ({}): la prenotazione passa da {} a {}", observers.size(), previous,
+                booking.getStatus());
         for (BookingObserver observer : observers) {
             observer.onStatusChanged(booking, previous);
         }

@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio delle notifiche: è un {@link BookingObserver}, quindi a ogni cambio di stato di una prenotazione
@@ -21,6 +23,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Quando arriverà il database, cambierà solo il modo di salvarle.
  */
 public class NotificationService implements BookingObserver {
+
+    /** Il registro dei messaggi di log di questo servizio (NFR.8). */
+    private static final Logger LOG = LogManager.getLogger(NotificationService.class);
 
     /** Il modo di scrivere l'orario nel testo, per esempio 07:30. */
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
@@ -71,6 +76,8 @@ public class NotificationService implements BookingObserver {
         LocalDateTime now = LocalDateTime.now(clock);
         notifications.add(new Notification(booking.getPassenger(), textForPassenger(booking), now));
         notifications.add(new Notification(booking.getRide().getDriver(), textForDriver(booking), now));
+        LOG.debug("Create due notifiche, per il passeggero e per il conducente (la prenotazione è ora {})",
+                booking.getStatus());
     }
 
     /**
