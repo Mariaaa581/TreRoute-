@@ -177,7 +177,7 @@ Cose da sapere:
 
 Il diagramma mostra come collaborano gli oggetti di tutta l'applicazione, dalla registrazione di un utente all'accettazione di un posto. Come nel diagramma di sequenza i messaggi sono numerati, ma qui si vede soprattutto chi parla con chi: l'ordine lo dà il numero. I messaggi da 1 a 15 sono lo scenario principale: registrazione e veicolo (1-5), pubblicazione del passaggio con il controllo del prezzo (6-9), ricerca (10), richiesta del posto (11-12), lettura delle richieste (13), accettazione (14) e notifiche (15). I messaggi da 16 a 21 sono altre azioni, indipendenti tra loro: rifiutare, annullare una prenotazione, annullare un passaggio e far scadere le richieste.
 
-I colori sono gli stessi del diagramma delle classi: azzurro per il package `user`, verde per `ride` e viola per `booking`. Gli attori sono grigi. Le frecce e i testi dei messaggi hanno un colore per gruppo: azzurro per 1-5, verde per 6-10, viola per 11-15 e arancione per 16-21. La legenda è in alto a destra.
+I colori sono gli stessi del diagramma delle classi: azzurro per il package `user`, verde per `ride` e viola per `booking`.Gli attori sono disegnati come omini, con il contorno grigio. Le frecce e i testi dei messaggi hanno un colore per gruppo: azzurro per 1-5, verde per 6-10, viola per 11-15 e arancione per 16-21. La legenda è in alto a destra.
 
 **Gli oggetti.** Sono 14: due attori e dodici oggetti del codice.
 
