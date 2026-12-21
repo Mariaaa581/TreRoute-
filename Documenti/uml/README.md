@@ -9,6 +9,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 * `activity.mdj`: diagramma delle attività (Zineb C.)
 * `statemachine_booking.mdj`: diagramma di macchina a stati della prenotazione (Meriame)
 * `sequence.mdj`: diagramma di sequenza della richiesta e dell'accettazione di un posto (Zineb M.)
+* `communication.mdj`: diagramma di comunicazione di tutta l'app
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -23,7 +24,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Macchina a stati (prenotazione) | Meriame | 2 | fatto |
 | Attività | Zineb C. | 2 | fatto |
 | Sequenza | Zineb M. | 3 | fatto |
-| Comunicazione | Zineb M. | 3 | da fare |
+| Comunicazione | Zineb M. | 3 | fatto |
 | Componenti | Zineb C. | da decidere | da fare |
 | Package | Meriame | da decidere | da fare |
 
