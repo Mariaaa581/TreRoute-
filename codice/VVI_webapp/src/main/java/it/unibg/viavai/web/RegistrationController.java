@@ -8,7 +8,9 @@ import it.unibg.viavai.user.UserService;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
+import org.springframework.context.MessageSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,7 +22,8 @@ import org.springframework.web.bind.annotation.PostMapping;
  * Controller della pagina di registrazione (indirizzo "/registrazione", requisiti FUN.1 e FUN.2):
  * il visitatore scrive nome, cognome, email e password e sceglie il ruolo, conducente o passeggero.
  * Se i dati sono giusti l'utente viene registrato con la password cifrata (NFR.4) e la pagina porta
- * all'accesso. Se no, la pagina si mostra di nuovo con i messaggi di errore.
+ * all'accesso. Se no, la pagina si mostra di nuovo con i messaggi di errore, scritti nella lingua scelta
+ * da chi guarda (GUI.1): i testi sono in messages.properties e messages_en.properties.
  */
 @Controller
 public class RegistrationController {
@@ -42,16 +45,20 @@ public class RegistrationController {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final MessageSource messageSource;
 
     /**
      * Crea il controller.
      *
      * @param userService il servizio che registra gli utenti
      * @param passwordEncoder il cifratore delle password
+     * @param messageSource i testi dei messaggi di errore, in italiano e in inglese
      */
-    public RegistrationController(UserService userService, PasswordEncoder passwordEncoder) {
+    public RegistrationController(UserService userService, PasswordEncoder passwordEncoder,
+            MessageSource messageSource) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
+        this.messageSource = messageSource;
     }
 
     /**
@@ -68,23 +75,24 @@ public class RegistrationController {
 
     /**
      * Controlla i dati della form e registra l'utente. Se i dati non vanno bene, o se l'email è già usata,
-     * mostra di nuovo la pagina con l'elenco degli errori (attributo "errors") e con i dati scritti,
-     * tranne la password.
+     * mostra di nuovo la pagina con l'elenco degli errori (attributo "errors"), scritti nella lingua scelta,
+     * e con i dati scritti, tranne la password.
      *
      * @param form i dati scritti dal visitatore
      * @param model dati che la pagina JSP può leggere
+     * @param locale la lingua scelta da chi guarda: Spring la prende dal cookie, o usa l'italiano
      * @return la pagina di registrazione se ci sono errori, altrimenti il passaggio alla pagina di accesso
      */
     @PostMapping("/registrazione")
-    public String register(@ModelAttribute("form") RegistrationForm form, Model model) {
-        List<String> errors = validate(form);
+    public String register(@ModelAttribute("form") RegistrationForm form, Model model, Locale locale) {
+        List<String> errors = validate(form, locale);
         if (errors.isEmpty()) {
             try {
                 userService.register(newUser(form), roleOf(form));
                 return "redirect:/login?registered";
             } catch (IllegalArgumentException e) {
                 // dopo i controlli di validate() UserService rifiuta solo un'email già usata
-                errors.add("Questa email è già usata da un altro utente.");
+                errors.add(text("registrazione.errore.emailUsata", locale));
             }
         }
         form.setPassword("");
@@ -92,25 +100,36 @@ public class RegistrationController {
         return "registrazione";
     }
 
-    private List<String> validate(RegistrationForm form) {
+    private List<String> validate(RegistrationForm form, Locale locale) {
         List<String> errors = new ArrayList<>();
         if (isBlank(form.getFirstName())) {
-            errors.add("Scrivi il nome.");
+            errors.add(text("registrazione.errore.nome", locale));
         }
         if (isBlank(form.getLastName())) {
-            errors.add("Scrivi il cognome.");
+            errors.add(text("registrazione.errore.cognome", locale));
         }
         if (isBlank(form.getEmail()) || !EMAIL.matcher(form.getEmail().trim()).matches()) {
-            errors.add("Scrivi un'email valida, per esempio nome@example.com.");
+            errors.add(text("registrazione.errore.email", locale));
         }
         if (!isPasswordValid(form.getPassword())) {
-            errors.add("La password deve avere da " + MIN_PASSWORD_LENGTH + " a " + MAX_PASSWORD_BYTES
-                    + " caratteri.");
+            errors.add(text("registrazione.errore.password", locale, MIN_PASSWORD_LENGTH, MAX_PASSWORD_BYTES));
         }
         if (!DRIVER.equals(form.getRole()) && !PASSENGER.equals(form.getRole())) {
-            errors.add("Scegli il ruolo: conducente o passeggero.");
+            errors.add(text("registrazione.errore.ruolo", locale));
         }
         return errors;
+    }
+
+    /**
+     * Cerca un testo nel file della lingua scelta.
+     *
+     * @param key la chiave del testo, per esempio "registrazione.errore.nome"
+     * @param locale la lingua scelta
+     * @param arguments i valori da mettere al posto di {0}, {1}...
+     * @return il testo nella lingua scelta
+     */
+    private String text(String key, Locale locale, Object... arguments) {
+        return messageSource.getMessage(key, arguments, locale);
     }
 
     private static boolean isBlank(String text) {
