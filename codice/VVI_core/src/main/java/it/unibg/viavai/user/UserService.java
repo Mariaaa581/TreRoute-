@@ -3,12 +3,17 @@ package it.unibg.viavai.user;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio degli utenti: registra gli utenti e li ritrova dall'email (requisiti FUN.1 e FUN.2).
  * Per ora gli utenti restano in memoria. Quando arriverà il database, cambierà solo il modo di salvarli.
  */
 public class UserService {
+
+    /** Il registro dei messaggi di log di questo servizio (NFR.8). */
+    private static final Logger LOG = LogManager.getLogger(UserService.class);
 
     /** Utenti registrati, per email scritta in minuscolo. */
     private final Map<String, User> usersByEmail = new HashMap<>();
@@ -35,10 +40,12 @@ public class UserService {
         }
         String key = normalize(user.getEmail());
         if (usersByEmail.containsKey(key)) {
+            LOG.warn("Registrazione rifiutata: l'email è già usata da un altro utente");
             throw new IllegalArgumentException("L'email è già usata da un altro utente");
         }
         user.setRole(role);
         usersByEmail.put(key, user);
+        LOG.info("Registrato un nuovo utente con il ruolo {}", user.isDriver() ? "conducente" : "passeggero");
         return user;
     }
 
@@ -54,6 +61,7 @@ public class UserService {
             throw new IllegalArgumentException("Il conducente non può essere nullo");
         }
         driver.addVehicle(vehicle);
+        LOG.info("Aggiunto un veicolo a un conducente (posti: {})", vehicle.getSeats());
     }
 
     /**
