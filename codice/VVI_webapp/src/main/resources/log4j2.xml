@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configurazione di Log4j2 (requisito NFR.8).
+     I messaggi escono sullo schermo e nel file logs/viavai.log. Ogni giorno il file viene chiuso e diventa
+     logs/viavai-AAAA-MM-GG.log, e i file vecchi di oltre 7 giorni vengono cancellati.
+     Per vedere anche i messaggi di debug dei nostri servizi, qui sotto cambia level="info" in level="debug"
+     nella riga del Logger it.unibg.viavai. -->
+<Configuration status="WARN">
+
+    <Properties>
+        <!-- Come si scrive ogni riga: data e ora, livello, classe e messaggio -->
+        <Property name="riga">%d{yyyy-MM-dd HH:mm:ss} %-5level %c{1} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="Schermo" target="SYSTEM_OUT">
+            <PatternLayout pattern="${riga}"/>
+        </Console>
+        <RollingFile name="File" fileName="logs/viavai.log" filePattern="logs/viavai-%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${riga}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="logs" maxDepth="1">
+                    <IfFileName glob="viavai-*.log"/>
+                    <IfLastModified age="7d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- I messaggi dei nostri servizi e delle nostre pagine -->
+        <Logger name="it.unibg.viavai" level="info"/>
+        <!-- Tutto il resto (Spring, Tomcat, Hibernate), da INFO in su -->
+        <Root level="info">
+            <AppenderRef ref="Schermo"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+
+</Configuration>   
