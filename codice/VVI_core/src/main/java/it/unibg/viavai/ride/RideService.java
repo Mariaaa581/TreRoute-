@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio dei passaggi: li pubblica controllando il prezzo, li cerca e li annulla
@@ -15,6 +17,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Quando arriverà il database, cambierà solo il modo di salvarli.
  */
 public class RideService {
+
+    /** Il registro dei messaggi di log di questo servizio (NFR.8). */
+    private static final Logger LOG = LogManager.getLogger(RideService.class);
 
     /** Minuti che devono passare tra la partenza del primo passaggio trovato e quella del secondo (FUN.9). */
     private static final long MINUTES_BETWEEN_RESULTS = 30;
@@ -69,9 +74,13 @@ public class RideService {
         }
         BigDecimal max = maxPrice(ride.getDepartureZone(), ride.getArrivalZone(), ride.getOfferedSeats());
         if (ride.getPrice().compareTo(max) > 0) {
+            LOG.warn("Passaggio rifiutato: il prezzo di {} € supera il massimo consentito di {} €",
+                    ride.getPrice(), max);
             throw new IllegalArgumentException("Il prezzo supera il massimo consentito di " + max + " €");
         }
         rides.add(ride);
+        LOG.info("Pubblicato un passaggio {} (posti: {}, prezzo: {} €)", route(ride), ride.getOfferedSeats(),
+                ride.getPrice());
         return ride;
     }
 
@@ -101,6 +110,7 @@ public class RideService {
                 .toList();
         List<Ride> results = new ArrayList<>();
         if (candidates.isEmpty()) {
+            LOG.debug("Ricerca {}-{}: nessun passaggio trovato", from.getName(), to.getName());
             return results;
         }
         Ride first = candidates.get(0);
@@ -112,6 +122,7 @@ public class RideService {
                 break;
             }
         }
+        LOG.debug("Ricerca {}-{}: passaggi trovati: {}", from.getName(), to.getName(), results.size());
         return results;
     }
 
@@ -147,5 +158,11 @@ public class RideService {
             throw new IllegalArgumentException("Il passaggio non è stato pubblicato");
         }
         ride.cancel();
+        LOG.info("Annullato il passaggio {}", route(ride));
+    }
+
+    /** Descrive la tratta di un passaggio per i messaggi di log, per esempio "Seriate-Dalmine". */
+    private static String route(Ride ride) {
+        return ride.getDepartureZone().getName() + "-" + ride.getArrivalZone().getName();
     }
 }
