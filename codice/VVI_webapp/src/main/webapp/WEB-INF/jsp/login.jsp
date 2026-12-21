@@ -1,24 +1,27 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Pagina di accesso: la form manda email e password a /login, dove le controlla Spring Security --%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%-- Pagina di accesso: la form manda email e password a /login, dove le controlla Spring Security.
+     I testi stanno in messages.properties (italiano) e messages_en.properties (inglese) (GUI.1) --%>
 <!DOCTYPE html>
-<html lang="it">
+<html lang="<spring:message code='lingua.codice'/>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accedi - Viavai</title>
+    <title><spring:message code="login.titolo"/></title>
 </head>
 <body>
-<h1>Accedi a Viavai</h1>
-<c:if test="${param.error != null}"><p>Email o password non corrette.</p></c:if>
-<c:if test="${param.logout != null}"><p>Disconnessione effettuata.</p></c:if>
-<c:if test="${param.registered != null}"><p>Registrazione completata: ora puoi accedere.</p></c:if>
+<h1><spring:message code="login.intestazione"/></h1>
+<c:if test="${param.error != null}"><p><spring:message code="login.errore"/></p></c:if>
+<c:if test="${param.logout != null}"><p><spring:message code="login.disconnesso"/></p></c:if>
+<c:if test="${param.registered != null}"><p><spring:message code="login.registrato"/></p></c:if>
 <form method="post" action="<c:url value='/login'/>">
-    <p><label>Email <input type="email" name="email" required></label></p>
-    <p><label>Password <input type="password" name="password" required></label></p>
+    <p><label><spring:message code="campo.email"/> <input type="email" name="email" required></label></p>
+    <p><label><spring:message code="campo.password"/> <input type="password" name="password" required></label></p>
     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-    <p><button type="submit">Accedi</button></p>
+    <p><button type="submit"><spring:message code="login.pulsante"/></button></p>
 </form>
-<p>Non hai un account? <a href="<c:url value='/registrazione'/>">Registrati</a></p>
+<p><spring:message code="login.senzaAccount"/>
+    <a href="<c:url value='/registrazione'/>"><spring:message code="login.registrati"/></a></p>
 </body>
 </html>
