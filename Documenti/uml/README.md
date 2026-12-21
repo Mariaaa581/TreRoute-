@@ -170,3 +170,57 @@ Cose da sapere:
 * **Observer.** `BookingService` avvisa i `BookingObserver` registrati e `NotificationService` è uno di questi: a ogni cambio di stato crea una notifica per il passeggero e una per il conducente (note nel diagramma).
 * **Cosa non è disegnato.** Il diagramma non mostra le pagine web: chi può fare cosa (per esempio che solo il conducente del passaggio possa accettare una richiesta, NFR.4) si controlla lì.
 * **Requisiti:** FUN.10 (richiesta del posto), FUN.11 (accettazione) e FUN.13 (notifiche).
+
+### Diagramma di Comunicazione (Communication Diagram)
+
+![Diagramma di comunicazione di tutta l'app](../immagini/Communication_Viavai.png)
+
+Il diagramma mostra come collaborano gli oggetti di tutta l'applicazione, dalla registrazione di un utente all'accettazione di un posto. Come nel diagramma di sequenza i messaggi sono numerati, ma qui si vede soprattutto chi parla con chi: l'ordine lo dà il numero. I messaggi da 1 a 15 sono lo scenario principale: registrazione e veicolo (1-5), pubblicazione del passaggio con il controllo del prezzo (6-9), ricerca (10), richiesta del posto (11-12), lettura delle richieste (13), accettazione (14) e notifiche (15). I messaggi da 16 a 21 sono altre azioni, indipendenti tra loro: rifiutare, annullare una prenotazione, annullare un passaggio e far scadere le richieste.
+
+I colori sono gli stessi del diagramma delle classi: azzurro per il package `user`, verde per `ride` e viola per `booking`. Gli attori sono grigi. Le frecce e i testi dei messaggi hanno un colore per gruppo: azzurro per 1-5, verde per 6-10, viola per 11-15 e arancione per 16-21. La legenda è in alto a destra.
+
+**Gli oggetti.** Sono 14: due attori e dodici oggetti del codice.
+
+| Oggetto | Che cos'è |
+|---|---|
+| `: Driver` | Il conducente (attore). |
+| `: Passenger` | Il passeggero (attore). Anche un visitatore senza account può cercare un passaggio (FUN.9). |
+| `: UserService` | Registra gli utenti, li cerca dall'email e aggiunge i veicoli ai conducenti. |
+| `: User` | L'utente registrato: nome, cognome, email, password cifrata e ruolo. |
+| `: Vehicle` | Il veicolo del conducente: modello, targa e posti (almeno 2). |
+| `: RideBuilder` | Raccoglie i dati del passaggio e lo crea (pattern Builder). |
+| `: Ride` | Il passaggio, che nasce nello stato `ACTIVE`. |
+| `: RideService` | Pubblica i passaggi controllando il prezzo, li cerca e li annulla. |
+| `: ZoneDistanceTable` | I chilometri tra le zone. Ce n'è una sola in tutta l'applicazione (pattern Singleton). |
+| `: CostSharingPricingStrategy` | Calcola il prezzo massimo (pattern Strategy). |
+| `: BookingService` | Crea le richieste di posto e le fa accettare, rifiutare, annullare o scadere. |
+| `: Booking` | La prenotazione, che nasce nello stato `REQUESTED`. |
+| `: NotificationService` | L'osservatore delle prenotazioni: crea le notifiche e le dà a chi le chiede (pattern Observer). |
+| `: Notification` | Il messaggio per un utente: destinatario, testo e momento. |
+
+**Utenti e veicoli (FUN.1-FUN.4).**
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 1 | `Driver` → `User` | `«create» User(firstName, lastName, email, password)` | nasce l'utente (FUN.1); la password è già cifrata (NFR.4) |
+| 2 | `Driver` → `UserService` | `register(user, role)` | `UserService.register` (FUN.1, FUN.2): controlla che l'email non sia già usata |
+| 2.1 | `UserService` → `User` | `setRole(role)` | dà il ruolo all'utente e lo salva |
+| 3 | `Driver` → `UserService` | `user = findByEmail(email)` | accesso (FUN.3): Spring Security cerca l'utente dall'email e controlla la password cifrata (NFR.4) |
+| 4 | `Driver` → `Vehicle` | `«create» Vehicle(model, plate, seats)` | nasce il veicolo (FUN.4): servono almeno 2 posti, perché uno è del conducente |
+| 5 | `Driver` → `UserService` | `addVehicle(driver, vehicle)` | il veicolo viene aggiunto al conducente (FUN.4) |
+
+**Pubblicazione del passaggio e prezzo (FUN.5-FUN.8) e ricerca (FUN.9).**
+
+| N. | Da → A | Messaggio | Nel codice |
+|---|---|---|---|
+| 6 | `Driver` → `RideBuilder` | `driver(driver), vehicle(vehicle), route(from, to), schedule(time, days), offeredSeats(seats), price(price)` | i metodi di `RideBuilder` chiamati uno dopo l'altro (FUN.5), disegnati in un solo messaggio; punto d'incontro, note, pedaggi e bagagli sono facoltativi e non si disegnano |
+| 7 | `Driver` → `RideBuilder` | `ride = build()` | `RideBuilder.build` controlla i dati prima di creare il passaggio (FUN.8) |
+| 7.1 | `RideBuilder` → `Ride` | `«create» Ride(driver, vehicle, from, to, time, days, seats, price, ...)` | nasce il passaggio, nello stato `ACTIVE`, se i controlli di `build` vanno bene; i puntini sono i dati facoltativi |
+| 8 | `Driver` → `RideService` | `max = maxPrice(from, to, seats)` | la pagina chiede il prezzo massimo per mostrarlo al conducente (FUN.6, FUN.7) |
+| 8.1 | `RideService` → `ZoneDistanceTable` | `km = getKm(from, to)` | i chilometri tra le due zone, 0 tra una zona e se stessa |
+| 8.2 | `RideService` → `CostSharingPricingStrategy` | `max = maxPrice(km, seats + 1)` | chilometri × 0,20 € ÷ persone in auto, per difetto al centesimo (FUN.6); le persone in auto sono i posti offerti più il conducente, per questo `seats + 1` |
+| 9 | `Driver` → `RideService` | `publishRide(ride)` | `RideService.publishRide` calcola di nuovo il massimo come in 8 (FUN.6, FUN.7) |
+| 9.1 | `RideService` → `RideService` | `[price <= max] rides.add(ride)` | il passaggio viene salvato; per ora l'elenco è in memoria, con il database cambierà solo questo messaggio |
+| 9a | `RideService` → `Driver` | `[price <= max] ride` | il passaggio è pubblicato; un prezzo uguale al massimo va bene (FUN.7) |
+| 9b | `RideService` → `Driver` | `[else] IllegalArgumentException` | il prezzo supera il massimo e il passaggio non viene salvato (FUN.7, NFR.3) |
+| 10 | `Passenger` → `RideService` | `rides = search(from, to, day, time)` | cerca da zero a due passaggi con posti liberi (FUN.9); può farlo anche un visitatore senza account |
