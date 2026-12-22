@@ -1,28 +1,32 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%-- Pagina iniziale: mostra il nome preparato da HomeController. Chi ha fatto l'accesso vede la sua email e il
-     pulsante per uscire, gli altri i collegamenti alla registrazione e all'accesso --%>
+     pulsante per uscire, gli altri i collegamenti alla registrazione e all'accesso. I testi stanno in
+     messages.properties (italiano) e messages_en.properties (inglese): la lingua la sceglie chi guarda (GUI.1) --%>
 <!DOCTYPE html>
-<html lang="it">
+<html lang="<spring:message code='lingua.codice'/>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Viavai</title>
 </head>
 <body>
-<h1>Benvenuto in <c:out value="${nome}"/></h1>
+<%@ include file="lingua.jspf" %>
+<h1><spring:message code="home.benvenuto"/> <c:out value="${nome}"/></h1>
 <c:choose>
     <c:when test="${not empty utente}">
-        <p>Hai fatto l'accesso come <c:out value="${utente}"/>.</p>
+        <p><spring:message code="home.accessoCome"/> <c:out value="${utente}"/>.</p>
         <form method="post" action="<c:url value='/logout'/>">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-            <button type="submit">Esci</button>
+            <button type="submit"><spring:message code="home.esci"/></button>
         </form>
     </c:when>
     <c:otherwise>
         <p>
-            <a href="<c:url value='/registrazione'/>">Registrati</a> oppure
-            <a href="<c:url value='/login'/>">accedi</a>.
+            <a href="<c:url value='/registrazione'/>"><spring:message code="home.registrati"/></a>
+            <spring:message code="home.oppure"/>
+            <a href="<c:url value='/login'/>"><spring:message code="home.accedi"/></a>.
         </p>
     </c:otherwise>
 </c:choose>

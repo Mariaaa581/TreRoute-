@@ -1,0 +1,8 @@
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%-- Il collegamento per cambiare lingua (GUI.1). Ogni pagina lo include subito dopo il tag body.
+     I due collegamenti aggiungono all'indirizzo della pagina il parametro lang, che legge LanguageConfig --%>
+<p>
+    <spring:message code="lingua.etichetta"/>:
+    <a href="?lang=it"><spring:message code="lingua.italiano"/></a> |
+    <a href="?lang=en"><spring:message code="lingua.inglese"/></a>
+</p>
