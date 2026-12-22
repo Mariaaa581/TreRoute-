@@ -11,6 +11,7 @@
     <title><spring:message code="login.titolo"/></title>
 </head>
 <body>
+<%@ include file="lingua.jspf" %>
 <h1><spring:message code="login.intestazione"/></h1>
 <c:if test="${param.error != null}"><p><spring:message code="login.errore"/></p></c:if>
 <c:if test="${param.logout != null}"><p><spring:message code="login.disconnesso"/></p></c:if>
