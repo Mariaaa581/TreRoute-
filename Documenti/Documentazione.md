@@ -261,7 +261,31 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 *Da completare.*
 
 #### 4.2 Architettura del software
-*Da completare.*
+
+##### 4.2.2 Vista dei livelli e dei package
+
+Dentro `VVI_core` le dipendenze vanno in una sola direzione: `ride` usa `user` (per il conducente e il veicolo), `booking` usa `ride` (per il passaggio e il suo stato) e `user`, e `user` non usa nessun altro package. Quindi non ci sono cicli (NFR.5). Per esempio `ride` non conosce `booking`: quando un conducente annulla un passaggio (FUN.14), il controller chiama prima `RideService.cancelRide` e poi `BookingService.cancelAllForRide` (TC.151), così `ride` non deve dipendere da `booking`. Tra i due progetti la dipendenza è una sola: `VVI_webapp` usa `VVI_core`, e nessuna classe di `VVI_core` conosce una classe di `VVI_webapp`.
+
+La figura seguente è la vista *Composition* di StanIDE, il plugin di Eclipse che abbiamo usato per analizzare il codice di produzione dei due progetti (`VVI_core` e `VVI_webapp`, cartelle `src/main/java`, senza i test). Ogni freccia va dal package che usa a quello che viene usato. Alle dipendenze di `VVI_core` appena descritte si aggiunge il package `web` di `VVI_webapp`, che usa `booking`, `ride` e `user`. Il package `it.unibg.viavai`, con la sola classe `ViavaiApplication`, non ha frecce. Nessuna freccia torna indietro, quindi anche in questa analisi non ci sono cicli (NFR.5).
+
+![Vista Composition di StanIDE: i cinque package e le dipendenze tra loro](immagini/StanIDE_Composition.png)
+
+*Vista Composition di StanIDE sul codice di produzione di `VVI_core` e `VVI_webapp` (analisi del 23/12/2026). Il numero su ogni freccia è calcolato da StanIDE.*
+
+| Livello | Dove sta | A che punto siamo |
+|---|---|---|
+| Pagine | `VVI_webapp`: pagine JSP, controller, sicurezza e lingua | Ci sono la pagina iniziale, l'accesso e la registrazione, in italiano e in inglese. Le altre pagine sono previste. |
+| Logica | `VVI_core`: package `user`, `ride` e `booking` | Fatta, con i dati in memoria: utenti, passaggi, prezzo massimo, prenotazioni e notifiche. |
+| Accesso ai dati | Spring Data JPA con H2 | Previsto: H2 e JPA sono già configurati, ma non ci sono ancora né entità né repository. |
+
+Le regole dell'applicazione (il prezzo massimo, i posti liberi, gli stati delle prenotazioni, la scadenza delle richieste) stanno tutte nel livello della logica, non nelle pagine. Per questo valgono in qualsiasi modo si arrivi al servizio: da una pagina o, in futuro, dall'API REST. Per esempio un passaggio con un prezzo sopra il massimo viene rifiutato da `RideService` e non viene salvato (NFR.3, TC.96).
+
+Due esempi del percorso di una richiesta:
+
+- **Registrazione (FUN.1).** Il browser invia il modulo a `RegistrationController`, con i dati in `RegistrationForm`. Il controller cifra la password con il `PasswordEncoder` della sicurezza e chiama `UserService.register`. Se va bene, manda l'utente alla pagina di accesso. Se i dati non vanno, mostra di nuovo il modulo con l'errore, scritto nella lingua scelta.
+- **Richiesta di un posto (FUN.10, FUN.13).** `BookingService.requestSeat` crea la prenotazione, nello stato `REQUESTED`, e avvisa gli osservatori. `NotificationService`, che `CoreConfig` ha registrato, crea una notifica per il passeggero e una per il conducente. Le pagine per questo percorso sono previste, mentre i servizi ci sono già e sono provati dai test.
+
+Poiché `VVI_core` non conosce Spring, i suoi test sono test di unità normali, senza server né database; `VVI_webapp` ha i suoi test con Spring (capitolo 5).
 
 #### 4.3 Design del software e design pattern
 *Da completare.*
