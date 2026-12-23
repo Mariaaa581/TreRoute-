@@ -28,6 +28,7 @@ Storico delle versioni:
 | 0.8 | Aggiunti nel capitolo 5 i casi di test dei passaggi, delle zone e del prezzo massimo (TC.39–114) |
 | 0.9 | Aggiunti nel capitolo 5 i casi di test delle prenotazioni e delle notifiche (TC.115–187) |
 | 0.10 | Aggiornata nel capitolo 5 la copertura dei test (5.2) con i package ride e booking, i numeri di VVI_webapp e il nuovo screenshot del report |
+| 0.11 | Aggiunta nel capitolo 4 la sezione 4.2.2 (livelli e package) con la figura dell'analisi di StanIDE |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -708,4 +709,4 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 18/12/2026
+Ultima modifica: 23/12/2026
