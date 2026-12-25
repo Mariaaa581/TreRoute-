@@ -40,7 +40,7 @@ Non fanno parte della prima versione: i pagamenti dentro l'app (il passeggero pa
 | Sicurezza e API | Spring Security, API REST |
 | Dati | database H2 (incluso nel progetto) con Spring Data JPA |
 | Build e IDE | Maven, Eclipse |
-| Test e qualità | JUnit 5, Mockito, JaCoCo, SonarLint, PMD |
+| Test e qualità | JUnit 5, Mockito, JaCoCo, StanIDE|
 | Modellazione | StarUML 5, con generazione del codice Java |
 | Lavoro di squadra | Git, GitHub, issue e Kanban board |
 
