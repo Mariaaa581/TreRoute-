@@ -29,6 +29,7 @@ Storico delle versioni:
 | 0.9 | Aggiunti nel capitolo 5 i casi di test delle prenotazioni e delle notifiche (TC.115–187) |
 | 0.10 | Aggiornata nel capitolo 5 la copertura dei test (5.2) con i package ride e booking, i numeri di VVI_webapp e il nuovo screenshot del report |
 | 0.11 | Aggiunta nel capitolo 4 la sezione 4.2.2 (livelli e package) con la figura dell'analisi di StanIDE |
+| 0.12 | Aggiunta nel capitolo 6 la sezione 6.1.1 con le misure del codice fatte con StanIDE |
 
 # INDICE
 0. [Definizioni e abbreviazioni](#definizioni-e-abbreviazioni)
@@ -705,8 +706,55 @@ Come scritto nella sezione 3.5, puntiamo al 60-70% di copertura sui servizi, ma 
 
 ## 6. Manutenzione
 #### 6.1 Refactoring
+Per tenere sotto controllo la struttura del codice usiamo StanIDE, il plugin di Eclipse «STAN - Structure Analysis for Java» (versione 2.2). Misura il codice e mostra i risultati in tabelle e grafici.
+
+##### 6.1.1 Misure del codice con StanIDE
+
+Abbiamo analizzato il codice dell'applicazione, cioè le cartelle `src/main/java` di `VVI_core` e di `VVI_webapp`, senza i test. L'analisi è la stessa della sezione 4.2.2 (`STAN_261223_131957`, codice del 23/12/2026). Quando il codice sarà finito la ripeteremo e aggiorneremo questa sezione.
+
+![Finestra di StanIDE con il grafico Distance, il riquadro Metrics e l'elenco Violations](immagini/StanIDE_Distance.png)
+
+*Finestra di StanIDE sul codice di produzione: al centro il grafico Distance, a destra il riquadro Metrics, in basso l'elenco Violations (analisi `STAN_261223_131957`).*
+
+La tabella spiega le misure che usiamo. Il significato è quello scritto nella guida di StanIDE e i valori sono quelli del riquadro Metrics.
+
+| Misura in StanIDE | Che cosa conta | Valore |
+|---|---|---|
+| Libraries, Packages, Units | Cartelle analizzate (per noi i due moduli), package e classi di primo livello, cioè classi, interfacce ed enum che non stanno dentro un'altra classe | 2, 5 e 30 |
+| ELOC | Righe di codice stimate, senza import, commenti e righe vuote | 1246 |
+| ELOC / Unit | Righe stimate per classe, in media | 41,53 |
+| Methods / Class, Fields / Class | Metodi (costruttori compresi) e campi per classe, in media | 6,2 e 3,37 |
+| CC | Complessità ciclomatica: i punti di decisione di un metodo (`if`, `for`, `while`, `case`, `catch` e simili) più uno. Il valore è la media su tutti i metodi | 1,73 |
+| Fat - Libraries, Packages, Units | Numero di frecce nel grafo delle dipendenze tra i moduli, tra i package e tra le classi | 1, 6 e 61 |
+| Tangled - Libraries | Quanto pesano, in percentuale, le frecce «contro corrente» sul totale. Ci sono solo se ci sono cicli | 0,00% |
+| ACD - Library, Package, Unit | Dipendenza media: per ogni modulo, package o classe, da quanti degli altri dipende (anche in modo indiretto), in percentuale; poi la media | 50,00%, 30,00% e 12,64% |
+| D e valore assoluto di D | Distanza dei package (spiegata sotto): media dei valori e media dei valori assoluti | -0,27 e 0,28 |
+
+Nel riquadro ci sono anche le misure di Chidamber e Kemerer (WMC, DIT, NOC, CBO, RFC, LCOM): non le usiamo in questa relazione.
+
+**Cicli.** Non ci sono cicli. Tra i due moduli lo dice Tangled - Libraries, che è 0,00%. Tra i package, nella figura della sezione 4.2.2 nessuna freccia torna indietro, e ACD - Package è 30%: la guida di StanIDE dice che sopra il 50% c'è sicuramente un ciclo.
+
+**Avvisi.** Nell'elenco Violations ci sono solo due righe e riguardano tutte e due la distanza D dei package: nessuna classe e nessun metodo è segnalato.
+
+**Distanza dei package.** StanIDE usa tre misure di Robert C. Martin:
+
+- **A (Abstractness)**: i tipi astratti del package (interfacce e classi astratte) divisi per tutti i suoi tipi. Va da 0 a 1.
+- **I (Instability)**: le classi di altri package che il package usa, divise per la somma di quelle che usa e di quelle di altri package che lo usano. Va da 0 (non usa nessun altro package) a 1 (nessuno lo usa).
+- **D (Distance)**: A + I - 1. Va da -1 (Zone of Pain) a +1 (Zone of Uselessness) e il valore migliore è 0, che nel grafico è la diagonale chiamata Main Sequence.
+
+Nel grafico ogni punto è un package: l'asse orizzontale è A e quello verticale è I (StanIDE non scrive il nome del secondo asse). Con i valori di default di StanIDE D è verde tra -0,5 e +0,5 e la distanza media assoluta è verde sotto 0,4: la nostra è 0,28. `booking` e `web` stanno sulla diagonale o molto vicino. Due package ne escono, e sono i due avvisi dell'elenco Violations:
+
+| Package | A | I | D | Perché |
+|---|---|---|---|---|
+| `user` | 0,17 (solo `Role` è astratta: 1 tipo su 6) | 0 | -0,83 | Non usa nessun altro package e lo usano `ride`, `booking` e `web`. |
+| `ride` | 0,11 (solo `PricingStrategy` è un'interfaccia: 1 tipo su 9) | 0,33 | -0,56 | Ha quasi solo classi concrete e lo usano più classi di quante ne usi lui. |
+
+Per ora non abbiamo cambiato il codice per queste due segnalazioni. La guida di StanIDE dice che i valori di default sono solo consigli e che vanno adattati al progetto. Rifaremo l'analisi con il codice finale e riporteremo i nuovi valori e gli eventuali refactoring nella sezione 6.1.2.
+
+##### 6.1.2 Refactoring fatti
+
 *Da completare.*
 
 ---
 Data di creazione: 09/11/2026
-Ultima modifica: 23/12/2026
+Ultima modifica: 26/12/2026
