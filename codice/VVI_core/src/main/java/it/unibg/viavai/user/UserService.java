@@ -1,27 +1,36 @@
 package it.unibg.viavai.user;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio degli utenti: registra gli utenti e li ritrova dall'email (requisiti FUN.1 e FUN.2).
- * Per ora gli utenti restano in memoria. Quando arriverà il database, cambierà solo il modo di salvarli.
+ * Utenti e veicoli sono conservati da un {@link UserRepository}: in memoria nei test di VVI_core,
+ * nel database nell'applicazione web.
  */
 public class UserService {
 
     /** Il registro dei messaggi di log di questo servizio (NFR.8). */
     private static final Logger LOG = LogManager.getLogger(UserService.class);
 
-    /** Utenti registrati, per email scritta in minuscolo. */
-    private final Map<String, User> usersByEmail = new HashMap<>();
+    /** Dove vengono conservati gli utenti. */
+    private final UserRepository repository;
 
     /**
-     * Crea il servizio, senza utenti registrati.
+     * Crea il servizio con gli utenti in memoria, senza utenti registrati.
      */
     public UserService() {
+        this(new InMemoryUserRepository());
+    }
+
+    /**
+     * Crea il servizio che conserva gli utenti nel repository indicato.
+     *
+     * @param repository dove vengono conservati gli utenti
+     */
+    public UserService(UserRepository repository) {
+        this.repository = repository;
     }
 
     /**
@@ -34,17 +43,18 @@ public class UserService {
      * @throws IllegalArgumentException se l'utente, la sua email o il ruolo mancano,
      *     oppure se l'email è già usata
      */
-    public User register(User user, Role role) {
+    // synchronized: due registrazioni nello stesso momento con la stessa email non passano tutte e due
+    public synchronized User register(User user, Role role) {
         if (user == null || user.getEmail() == null || role == null) {
             throw new IllegalArgumentException("Servono un utente con la sua email e un ruolo");
         }
         String key = normalize(user.getEmail());
-        if (usersByEmail.containsKey(key)) {
+        if (repository.findByEmail(key) != null) {
             LOG.warn("Registrazione rifiutata: l'email è già usata da un altro utente");
             throw new IllegalArgumentException("L'email è già usata da un altro utente");
         }
         user.setRole(role);
-        usersByEmail.put(key, user);
+        repository.save(key, user);
         LOG.info("Registrato un nuovo utente con il ruolo {}", user.isDriver() ? "conducente" : "passeggero");
         return user;
     }
@@ -54,12 +64,16 @@ public class UserService {
      *
      * @param driver il ruolo del conducente
      * @param vehicle il veicolo da aggiungere
-     * @throws IllegalArgumentException se il conducente manca o il veicolo è null
+     * @throws IllegalArgumentException se il conducente o il veicolo mancano
      */
     public void addVehicle(DriverRole driver, Vehicle vehicle) {
         if (driver == null) {
             throw new IllegalArgumentException("Il conducente non può essere nullo");
         }
+        if (vehicle == null) {
+            throw new IllegalArgumentException("Il veicolo non può essere nullo");
+        }
+        repository.saveVehicle(driver, vehicle);
         driver.addVehicle(vehicle);
         LOG.info("Aggiunto un veicolo a un conducente (posti: {})", vehicle.getSeats());
     }
@@ -74,7 +88,7 @@ public class UserService {
         if (email == null) {
             return null;
         }
-        return usersByEmail.get(normalize(email));
+        return repository.findByEmail(normalize(email));
     }
 
     private String normalize(String email) {
