@@ -17,6 +17,9 @@
 <c:choose>
     <c:when test="${not empty utente}">
         <p><spring:message code="home.accessoCome"/> <c:out value="${utente}"/>.</p>
+        <c:if test="${conducente}">
+            <p><a href="<c:url value='/veicoli'/>"><spring:message code="home.mieiVeicoli"/></a></p>
+        </c:if>
         <form method="post" action="<c:url value='/logout'/>">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
             <button type="submit"><spring:message code="home.esci"/></button>
