@@ -3,6 +3,7 @@ package it.unibg.viavai.web;
 import it.unibg.viavai.booking.BookingService;
 import it.unibg.viavai.booking.NotificationService;
 import it.unibg.viavai.ride.RideService;
+import it.unibg.viavai.user.UserRepository;
 import it.unibg.viavai.user.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,13 +16,14 @@ public class CoreConfig {
 
     /**
      * Il servizio degli utenti: ce n'è uno solo per tutta l'applicazione.
-     * Per ora gli utenti restano in memoria.
+     * Utenti e veicoli vengono salvati nel database.
      *
+     * @param userRepository dove vengono conservati gli utenti, che Spring ha già creato
      * @return il servizio degli utenti
      */
     @Bean
-    public UserService userService() {
-        return new UserService();
+    public UserService userService(UserRepository userRepository) {
+        return new UserService(userRepository);
     }
 
     /**
