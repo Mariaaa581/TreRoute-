@@ -33,6 +33,8 @@ public class SecurityConfig {
                         // (forward): senza questa riga la sicurezza bloccherebbe anche le pagine che sono libere
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/", "/login", "/registrazione", "/error").permitAll()
+                     // la pagina dei veicoli è solo per i conducenti (FUN.4)
+                        .requestMatchers("/veicoli").hasRole("DRIVER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
