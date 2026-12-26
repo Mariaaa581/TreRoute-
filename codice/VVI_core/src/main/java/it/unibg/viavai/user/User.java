@@ -53,6 +53,15 @@ public class User {
     public Long getId() {
         return id;
     }
+    
+    /**
+     * Assegna l'identificativo: lo fa chi salva l'utente nel database.
+     *
+     * @param id identificativo
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     /**
      * Restituisce il nome.
