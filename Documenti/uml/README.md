@@ -11,6 +11,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 * `sequence.mdj`: diagramma di sequenza della richiesta e dell'accettazione di un posto (Zineb M.)
 * `communication.mdj`: diagramma di comunicazione di tutta l'app
 * `component.mdj`: diagramma dei componenti (Zineb C.)
+* `package.mdj`: diagramma dei package (Meriame)
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -27,7 +28,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Sequenza | Zineb M. | 3 | fatto |
 | Comunicazione | Zineb M. | 3 | fatto |
 | Componenti | Zineb C. | 4 | fatto |
-| Package | Meriame | da decidere | da fare |
+| Package | Meriame | 4 | fatto |
 
 ## Descrizione dei diagrammi
 
@@ -313,3 +314,26 @@ Cose da sapere:
 * **Connettori.** Tra browser e applicazione c'è HTTP, tra `VVI_webapp` e `VVI_core` ci sono chiamate di metodo (stessa applicazione), tra Accesso ai dati e H2 c'è JDBC.
 * **Niente cicli (NFR.5).** `ride` usa `user`, `booking` usa `ride` e `user`, e `VVI_core` non usa mai `VVI_webapp`: l'interfaccia `UserRepository` sta in `VVI_core` e la realizza `VVI_webapp`.
 * **Cosa non è ancora nel codice.** API REST, Scadenza richieste e le pagine di passaggi, prenotazioni e notifiche (quindi anche i collegamenti di Controller web con `RideService`, `BookingService` e `NotificationService`). In H2 oggi ci sono solo utenti e veicoli: passaggi, prenotazioni e notifiche stanno ancora in memoria.
+
+### Diagramma dei Package (Package Diagram)
+
+![Diagramma dei package di Viavai](../immagini/Package_Viavai.png)
+
+Il diagramma mostra come è diviso il codice in package e quali package usano quali. I moduli sono due: `VVI_core` (jar), con la logica in Java semplice, e `VVI_webapp` (war), con le pagine, la configurazione e l'accesso ai dati. Le frecce tratteggiate vanno da chi usa a chi è usato, sono ricavate dagli `import` del codice e hanno scritte accanto le classi usate. I colori di `user` (azzurro), `ride` (verde) e `booking` (viola) sono quelli del diagramma delle classi; grigio per `VVI_webapp` e arancione per `data`.
+
+| Package | Modulo | Che cosa contiene | Usa |
+|---|---|---|---|
+| `it.unibg.viavai.user` | `VVI_core` | utenti, ruoli e veicoli | nessun altro package |
+| `it.unibg.viavai.ride` | `VVI_core` | passaggi, zone e prezzo | `user` |
+| `it.unibg.viavai.booking` | `VVI_core` | prenotazioni e notifiche | `ride`, `user` |
+| `it.unibg.viavai.web` | `VVI_webapp` | controller, configurazione Spring, sicurezza e lingua | `user`, `ride`, `booking` |
+| `it.unibg.viavai.data` | `VVI_webapp` | salva utenti e veicoli nel database H2 | `user` |
+| `it.unibg.viavai` | `VVI_webapp` | `ViavaiApplication`, che avvia l'applicazione | - |
+
+Cose da sapere:
+
+* **Niente cicli (NFR.5).** `booking` usa `ride` e `user`, `ride` usa `user`: le frecce non tornano mai indietro.
+* **`VVI_core` è Java semplice.** Non usa Spring né `VVI_webapp`; per i log usa solo `log4j-api` (NFR.8).
+* **Accesso ai dati (NFR.2).** L'interfaccia `UserRepository` sta in `user` e `data` la realizza con `JpaUserRepository`. `web` non usa `data`: è Spring che passa il repository a `UserService` (dependency injection).
+* **Annullare un passaggio (FUN.14).** Si chiamano `RideService.cancelRide` e poi `BookingService.cancelAllForRide`, così `ride` non dipende da `booking`.
+* **Cosa c'è oggi.** `web` usa `ride` e `booking` solo per creare i servizi: le pagine di passaggi, prenotazioni e notifiche sono previste. In H2 ci sono solo utenti e veicoli.
