@@ -10,6 +10,7 @@ In questa cartella ci sono i file StarUML (`.mdj`) con i diagrammi UML di Viavai
 * `statemachine_booking.mdj`: diagramma di macchina a stati della prenotazione (Meriame)
 * `sequence.mdj`: diagramma di sequenza della richiesta e dell'accettazione di un posto (Zineb M.)
 * `communication.mdj`: diagramma di comunicazione di tutta l'app
+* `component.mdj`: diagramma dei componenti (Zineb C.)
 
 Gli altri file verranno aggiunti durante gli sprint, e questo elenco verrà aggiornato.
 
@@ -25,7 +26,7 @@ Per ogni diagramma c'è una persona che se ne occupa, con il supporto delle altr
 | Attività | Zineb C. | 2 | fatto |
 | Sequenza | Zineb M. | 3 | fatto |
 | Comunicazione | Zineb M. | 3 | fatto |
-| Componenti | Zineb C. | da decidere | da fare |
+| Componenti | Zineb C. | 4 | fatto |
 | Package | Meriame | da decidere | da fare |
 
 ## Descrizione dei diagrammi
@@ -272,3 +273,43 @@ Cose da sapere:
 * **Cosa non è disegnato.** Le pagine web, il database H2 (oggi i dati stanno in memoria, per questo il messaggio 9.1 è un `rides.add`) e FUN.16, che è un could have e non è nella prima versione.
 * **Le note** del diagramma sono sei e spiegano lo scenario, la registrazione, il Builder, il prezzo e la ricerca, l'Observer e le azioni dei messaggi 16-21.
 * **Requisiti:** FUN.1-FUN.15, NFR.3 (il prezzo è controllato anche dall'API REST) e NFR.4 (registrazione e accesso con Spring Security).
+
+### Diagramma dei Componenti (Component Diagram)
+
+![Diagramma dei componenti di Viavai](../immagini/Component_Viavai.png)
+
+Il diagramma mostra di quali componenti è fatta Viavai e come si collegano. I componenti stanno in due moduli: `VVI_webapp` (war), con pagine, controller e accesso ai dati, e `VVI_core` (jar), con la logica in Java semplice, senza Spring. In arancione ci sono le parti esterne: il browser, il database H2 (che gira dentro l'applicazione, NFR.2) e la libreria dei log Log4j2 (NFR.8). Lo stile è client-server, a livelli (pagine e controller, logica, dati), con MVC per le pagine.
+
+**Come si legge.** Il cerchio è un'interfaccia fornita da un componente; chi la richiede ci arriva con un semicerchio. La freccia tratteggiata vuol dire «usa». I colori sono quelli del diagramma delle classi (azzurro `user`, verde `ride`, viola `booking`), in più grigio per `VVI_webapp` e arancione per le parti esterne.
+
+**I componenti.**
+
+| Componente | Modulo | Che cosa fa |
+|---|---|---|
+| Controller web | `VVI_webapp` | i controller Spring MVC di pagina iniziale, accesso, registrazione (FUN.1, FUN.2) e veicoli (FUN.4), più la scelta della lingua (`LanguageConfig`, GUI.1) |
+| Pagine JSP | `VVI_webapp` | le pagine `index`, `login`, `registrazione` e `veicoli` |
+| Testi it/en | `VVI_webapp` | i testi in italiano e in inglese (`MessageSource`) |
+| Sicurezza | `VVI_webapp` | Spring Security: accesso, uscita e password cifrate con BCrypt (FUN.3, NFR.4) |
+| CoreConfig | `VVI_webapp` | crea i servizi di `VVI_core` e collega `NotificationService` a `BookingService` (FUN.13) |
+| Accesso ai dati | `VVI_webapp` | package `data`: realizza `UserRepository` con Spring Data JPA, per utenti e veicoli |
+| API REST | `VVI_webapp` | le operazioni su passaggi e prenotazioni (**prevista, non ancora nel codice**) |
+| Scadenza richieste | `VVI_webapp` | un timer che chiama `expireOldRequests()`: le richieste scadono dopo 48 ore, FUN.15 (**previsto, non ancora nel codice**) |
+| `user`, `ride`, `booking` | `VVI_core` | la logica, con le classi del diagramma delle classi |
+
+**Le interfacce.**
+
+| Interfaccia | La fornisce | La usa |
+|---|---|---|
+| HTTP | `VVI_webapp` | Browser |
+| `PasswordEncoder` | Sicurezza | Controller web |
+| `Repository` (oggi `UserRepository`) | Accesso ai dati | `VVI_core` |
+| `UserService` | `user` | Sicurezza e Controller web; in futuro anche API REST |
+| `RideService` | `ride` | in futuro Controller web e API REST |
+| `BookingService` | `booking` | in futuro Controller web, API REST e Scadenza richieste |
+| `NotificationService` | `booking` | in futuro Controller web e API REST |
+
+Cose da sapere:
+
+* **Connettori.** Tra browser e applicazione c'è HTTP, tra `VVI_webapp` e `VVI_core` ci sono chiamate di metodo (stessa applicazione), tra Accesso ai dati e H2 c'è JDBC.
+* **Niente cicli (NFR.5).** `ride` usa `user`, `booking` usa `ride` e `user`, e `VVI_core` non usa mai `VVI_webapp`: l'interfaccia `UserRepository` sta in `VVI_core` e la realizza `VVI_webapp`.
+* **Cosa non è ancora nel codice.** API REST, Scadenza richieste e le pagine di passaggi, prenotazioni e notifiche (quindi anche i collegamenti di Controller web con `RideService`, `BookingService` e `NotificationService`). In H2 oggi ci sono solo utenti e veicoli: passaggi, prenotazioni e notifiche stanno ancora in memoria.
