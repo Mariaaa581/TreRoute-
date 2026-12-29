@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -38,6 +39,9 @@ public class BookingService {
     /** Le prenotazioni create, in ordine di creazione, anche quelle non più attive. */
     private final List<Booking> bookings = new CopyOnWriteArrayList<>();
 
+    /** L'ultimo identificativo dato a una prenotazione. */
+    private final AtomicLong lastId = new AtomicLong();
+    
     /** Chi viene avvisato a ogni cambio di stato. */
     private final CopyOnWriteArrayList<BookingObserver> observers = new CopyOnWriteArrayList<>();
 
@@ -111,6 +115,7 @@ public class BookingService {
             }
         }
         Booking booking = new Booking(ride, passenger, days, LocalDateTime.now(clock));
+        booking.setId(lastId.incrementAndGet());
         bookings.add(booking);
         LOG.info("Richiesta di un posto sul passaggio {} (giorni scelti: {})", route(ride), days.size());
         notifyObservers(booking, null);
