@@ -1,7 +1,9 @@
 package it.unibg.viavai.ride;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * La tabella delle distanze tra le zone (requisito FUN.6). Ce n'è una sola per tutta l'applicazione
@@ -72,4 +74,18 @@ public class ZoneDistanceTable {
         }
         this.distances = List.copyOf(newDistances);
     }
+    
+    /**
+     * Le zone presenti nella tabella, in ordine alfabetico: servono per gli elenchi da cui si sceglie (GUI.4).
+     *
+     * @return le zone, senza ripetizioni
+     */
+    public List<Zone> getZones() {
+        return distances.stream()
+                .flatMap(distance -> Stream.of(distance.getFromZone(), distance.getToZone()))
+                .distinct()
+                .sorted(Comparator.comparing(Zone::getName))
+                .toList();
+    }
+    
 }
