@@ -36,6 +36,8 @@ public class SecurityConfig {
                      // la pagina dei veicoli è solo per i conducenti (FUN.4)
                         .requestMatchers("/veicoli").hasRole("DRIVER")
                         .requestMatchers("/prenotazioni/**").hasRole("PASSENGER")
+                     // pubblicare un passaggio è solo per i conducenti (FUN.5)
+                        .requestMatchers("/passaggi/nuovo/**", "/passaggi/pubblicato").hasRole("DRIVER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
