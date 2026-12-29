@@ -101,6 +101,8 @@ mvn spring-boot:run
 
 Il primo comando prepara `VVI_core` ed esegue i suoi test, il secondo avvia l'applicazione. Poi apri http://localhost:8080 nel browser. Per fermare l'applicazione premi `Ctrl+C`.
 
+All'avvio l'applicazione carica le distanze tra le zone e alcuni dati di prova (NFR.6). Per provarla si può accedere come conducente con `conducente@viavai.example` o come passeggero con `passeggero@viavai.example`, con la password `viavai2026`.
+
 Per eseguire i test e produrre il report di copertura (JaCoCo) basta `mvn verify` dentro la cartella di ciascun progetto: il report è in `target/site/jacoco/index.html`.
 
 ## Struttura del repository
