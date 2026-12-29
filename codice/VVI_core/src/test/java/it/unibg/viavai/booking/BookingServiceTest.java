@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import it.unibg.viavai.ride.CostSharingPricingStrategy;
 import it.unibg.viavai.ride.Ride;
@@ -119,6 +121,15 @@ class BookingServiceTest {
     }
 
     // richiesta del posto (FUN.10)
+    
+    @Test
+    void ogniPrenotazioneHaUnIdentificativoDiverso() {
+        Booking prima = service.requestSeat(ride, anna, MONDAY);
+        Booking seconda = service.requestSeat(ride, luca, MONDAY);
+
+        assertNotNull(prima.getId());
+        assertNotEquals(prima.getId(), seconda.getId());
+    }
 
     @Test
     void richiedereUnPostoCreaUnaPrenotazioneInStatoRichiesta() {

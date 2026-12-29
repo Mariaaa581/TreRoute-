@@ -110,7 +110,15 @@ public class Booking {
         }
         status = BookingStatus.EXPIRED;
     }
-
+    
+    /**
+     * Dà alla prenotazione il suo identificativo. Lo fa {@link BookingService} quando la registra.
+     *
+     * @param id l'identificativo
+     */
+    void setId(Long id) {
+        this.id = id;
+    }
     /**
      * Restituisce l'identificativo della prenotazione.
      *
