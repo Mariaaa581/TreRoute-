@@ -77,4 +77,10 @@ class ZoneDistanceTableTest {
     void laTabellaEUnicaPerTuttaLApplicazione() {
         assertSame(table, ZoneDistanceTable.getInstance());
     }
+    
+    @Test
+    void elencaOgniZonaUnaVoltaInOrdineAlfabetico() {
+        assertEquals(List.of(bergamo, dalmine, seriate), table.getZones());
+    }
+    
 }
