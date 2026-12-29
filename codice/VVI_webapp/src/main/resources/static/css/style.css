@@ -1,0 +1,60 @@
+/* Stile di tutte le pagine di Viavai. Le pagine si usano anche da un telefono largo 360 pixel (GUI.2). */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #1f2933;
+    overflow-wrap: break-word;
+}
+
+h1 {
+    font-size: 1.6rem;
+}
+
+a {
+    color: #0b61a4;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #d9e2ec;
+}
+
+nav form {
+    margin: 0 0 0 auto;
+}
+
+input {
+    width: 100%;
+    max-width: 20rem;
+    padding: 0.5rem;
+    font-size: 1rem;
+}
+
+input[type="radio"] {
+    width: auto;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+ul {
+    padding-left: 1.2rem;
+}
+
+li {
+    margin-bottom: 0.75rem;
+}
