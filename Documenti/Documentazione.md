@@ -632,7 +632,7 @@ I test di `Notification`, la notifica per un utente (classe di test `Notificatio
 |---|---|---|---|---|---|
 | TC.169 | `laNotificaTieneDestinatarioTestoEMomentoDellaCreazione` | Si crea una notifica con un destinatario, il testo "La tua richiesta è stata accettata." e un momento. | La notifica ricorda destinatario, testo e momento. L'identificativo è `null`, perché la notifica non è ancora salvata nel database. | FUN.13 | Passato |
 
-Il destinatario di una notifica è il ruolo dell'utente (conducente o passeggero), non l'utente: il passaggio e la prenotazione conoscono i ruoli e ogni utente ha un solo ruolo (FUN.2). Nel diagramma delle classi il destinatario è invece `User`.
+Il destinatario di una notifica è il ruolo dell'utente (conducente o passeggero), non l'utente: il passaggio e la prenotazione conoscono i ruoli e ogni utente ha un solo ruolo (FUN.2).
 
 I test di `NotificationService`, che a ogni cambio di stato di una prenotazione crea una notifica per il passeggero e una per il conducente (classe di test `NotificationServiceTest`). Prima di ogni test ci sono il conducente Marco, i passeggeri Anna e Luca e un passaggio da Seriate a Dalmine alle 07:30, tutti i giorni, con 2 posti offerti. Il servizio delle notifiche è registrato come osservatore del servizio delle prenotazioni, le prenotazioni sono per il lunedì e il mercoledì e l'orologio è fermo al 14/12/2026 alle 10:00. Cominciamo dai testi delle notifiche (FUN.13):
 
