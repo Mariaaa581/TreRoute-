@@ -17,6 +17,7 @@
 <c:choose>
     <c:when test="${not empty utente}">
         <p><spring:message code="home.accessoCome"/> <c:out value="${utente}"/>.</p>
+				<p><a href="<c:url value='/notifiche'/>"><spring:message code="home.notifiche"/></a></p>
         <c:if test="${conducente}">
             <p><a href="<c:url value='/veicoli'/>"><spring:message code="home.mieiVeicoli"/></a></p>
         </c:if>
