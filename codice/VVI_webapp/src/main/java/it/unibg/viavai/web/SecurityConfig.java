@@ -32,7 +32,7 @@ public class SecurityConfig {
                         // quando un controller sceglie una pagina JSP, il server la apre con un passaggio interno
                         // (forward): senza questa riga la sicurezza bloccherebbe anche le pagine che sono libere
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/", "/login", "/registrazione", "/error").permitAll()
+                        .requestMatchers("/", "/login", "/registrazione", "/error", "/css/**").permitAll()
                      // la pagina dei veicoli è solo per i conducenti (FUN.4)
                         .requestMatchers("/veicoli").hasRole("DRIVER")
                         .requestMatchers("/prenotazioni/**").hasRole("PASSENGER")

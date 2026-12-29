@@ -1,0 +1,22 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%-- Il menu di chi ha fatto l'accesso, in cima a ogni pagina (GUI.2). Il passeggero e il conducente hanno
+     una voce diversa: le prenotazioni oppure i veicoli --%>
+<c:if test="${not empty pageContext.request.userPrincipal}">
+    <nav>
+        <a href="<c:url value='/'/>"><spring:message code="menu.inizio"/></a>
+        <a href="<c:url value='/notifiche'/>"><spring:message code="home.notifiche"/></a>
+        <c:choose>
+                       <c:when test="${menuConducente}">
+                <a href="<c:url value='/veicoli'/>"><spring:message code="home.mieiVeicoli"/></a>
+            </c:when>
+            <c:otherwise>
+                <a href="<c:url value='/prenotazioni'/>"><spring:message code="home.miePrenotazioni"/></a>
+            </c:otherwise>
+        </c:choose>
+        <form method="post" action="<c:url value='/logout'/>">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+            <button type="submit"><spring:message code="home.esci"/></button>
+        </form>
+    </nav>
+</c:if>

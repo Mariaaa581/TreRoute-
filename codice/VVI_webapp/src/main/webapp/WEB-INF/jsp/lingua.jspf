@@ -1,6 +1,10 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%-- Il collegamento per cambiare lingua (GUI.1). Ogni pagina lo include subito dopo il tag body.
-     I due collegamenti aggiungono all'indirizzo della pagina il parametro lang, che legge LanguageConfig --%>
+<%-- La testata di ogni pagina, che la include subito dopo il tag body: il foglio di stile (GUI.2), il menu di
+     chi ha fatto l'accesso e il collegamento per cambiare lingua (GUI.1). I due collegamenti della lingua
+     aggiungono all'indirizzo della pagina il parametro lang, che legge LanguageConfig --%>
+<link rel="stylesheet" href="<c:url value='/css/style.css'/>">
+<%@ include file="menu.jspf" %>
 <p>
     <spring:message code="lingua.etichetta"/>:
     <a href="?lang=it"><spring:message code="lingua.italiano"/></a> |
