@@ -2,6 +2,7 @@ package it.unibg.viavai.web;
 
 import it.unibg.viavai.ride.Ride;
 import it.unibg.viavai.ride.RideService;
+import it.unibg.viavai.ride.RideStatus;
 import it.unibg.viavai.ride.Zone;
 import it.unibg.viavai.ride.ZoneDistanceTable;
 import java.time.DayOfWeek;
@@ -12,15 +13,18 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Controller della ricerca dei passaggi (indirizzo "/passaggi/cerca", requisiti FUN.9 e GUI.7). La pagina è
- * libera, anche per i visitatori (la regola è in SecurityConfig). La ricerca la fa RideService: qui si leggono
- * i campi della form e si preparano i risultati.
+ * Controller della ricerca dei passaggi (indirizzo "/passaggi/cerca", requisiti FUN.9 e GUI.7) e del dettaglio
+ * di un passaggio ("/passaggi/dettaglio/{id}", GUI.8). Le due pagine sono libere, anche per i visitatori (la regola
+ * è in SecurityConfig). La ricerca la fa RideService: qui si leggono i dati e si preparano le pagine.
  */
 @Controller
 public class SearchController {
@@ -80,6 +84,25 @@ public class SearchController {
         return "cerca";
     }
 
+    /**
+     * Mostra tutti i dati di un passaggio, anche quelli facoltativi (GUI.8).
+     *
+     * @param id     l'identificativo del passaggio
+     * @param model  i dati per la pagina
+     * @param locale la lingua scelta
+     * @return il nome della pagina
+     * @throws ResponseStatusException con 404 se il passaggio non c'è o è stato annullato
+     */
+    @GetMapping("/passaggi/dettaglio/{id}")
+    public String showRide(@PathVariable("id") Long id, Model model, Locale locale) {
+        Ride ride = rideService.findById(id)
+                .filter(found -> found.getStatus() == RideStatus.ACTIVE)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("ride", ride);
+        model.addAttribute("days", daysOf(ride, locale));
+        return "dettaglio";
+    }
+
     private static Zone zoneOf(String name) {
         return name == null || name.isBlank() ? null : new Zone(name);
     }
@@ -99,14 +122,19 @@ public class SearchController {
         }
     }
 
-    private static Map<String, Object> row(Ride ride, Locale locale) {
-        String days = ride.getWeekDays().stream()
+    /** I giorni del passaggio, scritti nella lingua scelta. */
+    private static String daysOf(Ride ride, Locale locale) {
+        return ride.getWeekDays().stream()
                 .map(value -> value.getDisplayName(TextStyle.FULL, locale))
                 .collect(Collectors.joining(", "));
+    }
+
+    private static Map<String, Object> row(Ride ride, Locale locale) {
         return Map.of(
+                "id", ride.getId(),
                 "route", ride.getDepartureZone().getName() + " - " + ride.getArrivalZone().getName(),
                 "time", ride.getDepartureTime().toString(),
-                "days", days,
+                "days", daysOf(ride, locale),
                 "freeSeats", ride.getFreeSeats(),
                 "price", ride.getPrice());
     }

@@ -58,7 +58,8 @@
                         <c:out value="${passaggio.route}"/> - <c:out value="${passaggio.time}"/><br>
                         <c:out value="${passaggio.days}"/><br>
                         <spring:message code="cerca.postiLiberi"/> <c:out value="${passaggio.freeSeats}"/><br>
-                        <spring:message code="cerca.prezzo"/> <fmt:formatNumber value="${passaggio.price}" minFractionDigits="2" maxFractionDigits="2"/> &euro;
+                        <spring:message code="cerca.prezzo"/> <fmt:formatNumber value="${passaggio.price}" minFractionDigits="2" maxFractionDigits="2"/> &euro;<br>
+                        <a href="<c:url value='/passaggi/dettaglio/${passaggio.id}'/>"><spring:message code="cerca.dettagli"/></a>
                     </li>
                 </c:forEach>
             </ul>
