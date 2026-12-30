@@ -1,6 +1,8 @@
 package it.unibg.viavai.ride;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -286,5 +288,25 @@ class RideServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.cancelRide(nonPubblicato));
         assertThrows(IllegalArgumentException.class, () -> service.cancelRide(null));
+    }
+
+    // identificativo e dettaglio (GUI.8)
+
+    @Test
+    void ogniPassaggioPubblicatoHaUnIdentificativoDiverso() {
+        Ride primo = pubblica(LocalTime.of(7, 0));
+        Ride secondo = pubblica(LocalTime.of(8, 0));
+
+        assertNotNull(primo.getId());
+        assertNotEquals(primo.getId(), secondo.getId());
+    }
+
+    @Test
+    void siRitrovaUnPassaggioDalSuoIdentificativo() {
+        Ride ride = pubblica(LocalTime.of(7, 0));
+
+        assertSame(ride, service.findById(ride.getId()).orElseThrow());
+        assertTrue(service.findById(ride.getId() + 1).isEmpty());
+        assertTrue(service.findById(null).isEmpty());
     }
 }

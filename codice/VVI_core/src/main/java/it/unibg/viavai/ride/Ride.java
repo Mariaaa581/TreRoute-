@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public class Ride {
 
-    /** Identificativo del passaggio, assegnato quando verrà salvato nel database. */
+    /** Identificativo del passaggio, assegnato quando viene pubblicato. */
     private Long id;
 
     /** Il conducente che offre il passaggio. */
@@ -133,10 +133,15 @@ public class Ride {
     /**
      * Restituisce l'identificativo del passaggio.
      *
-     * @return l'identificativo, oppure null se il passaggio non è ancora stato salvato
+     * @return l'identificativo, oppure null se il passaggio non è ancora stato pubblicato
      */
     public Long getId() {
         return id;
+    }
+
+    /** L'identificativo lo assegna {@link RideService} quando il passaggio viene pubblicato. */
+    void setId(Long id) {
+        this.id = id;
     }
 
     /**
