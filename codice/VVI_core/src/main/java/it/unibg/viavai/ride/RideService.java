@@ -7,7 +7,9 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -32,6 +34,9 @@ public class RideService {
 
     /** I passaggi pubblicati, anche quelli annullati. */
     private final List<Ride> rides = new CopyOnWriteArrayList<>();
+
+    /** L'ultimo identificativo dato a un passaggio. */
+    private final AtomicLong lastId = new AtomicLong();
 
     /**
      * Crea il servizio con la regola di condivisione delle spese (0,20 € al chilometro)
@@ -78,6 +83,7 @@ public class RideService {
                     ride.getPrice(), max);
             throw new IllegalArgumentException("Il prezzo supera il massimo consentito di " + max + " €");
         }
+        ride.setId(lastId.incrementAndGet());
         rides.add(ride);
         LOG.info("Pubblicato un passaggio {} (posti: {}, prezzo: {} €)", route(ride), ride.getOfferedSeats(),
                 ride.getPrice());
@@ -159,6 +165,16 @@ public class RideService {
         }
         ride.cancel();
         LOG.info("Annullato il passaggio {}", route(ride));
+    }
+
+    /**
+     * Cerca un passaggio pubblicato dal suo identificativo. Serve alla pagina di dettaglio (GUI.8).
+     *
+     * @param id l'identificativo del passaggio
+     * @return il passaggio, anche se annullato, oppure vuoto se non c'è
+     */
+    public Optional<Ride> findById(Long id) {
+        return rides.stream().filter(ride -> ride.getId().equals(id)).findFirst();
     }
 
     /** Descrive la tratta di un passaggio per i messaggi di log, per esempio "Seriate-Dalmine". */

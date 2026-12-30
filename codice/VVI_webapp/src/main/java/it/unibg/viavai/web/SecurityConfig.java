@@ -11,7 +11,8 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Regole di sicurezza dell'applicazione (requisiti FUN.1, FUN.3, FUN.9 e NFR.4): la pagina iniziale, la ricerca
- * dei passaggi, l'accesso e la registrazione le vedono tutti, tutte le altre pagine solo chi ha fatto l'accesso.
+ * e il dettaglio dei passaggi, l'accesso e la registrazione le vedono tutti, tutte le altre pagine solo chi ha
+ * fatto l'accesso.
  */
 @Configuration
 @EnableWebSecurity
@@ -32,7 +33,8 @@ public class SecurityConfig {
                         // quando un controller sceglie una pagina JSP, il server la apre con un passaggio interno
                         // (forward): senza questa riga la sicurezza bloccherebbe anche le pagine che sono libere
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/", "/login", "/registrazione", "/error", "/css/**", "/passaggi/cerca")
+                        .requestMatchers("/", "/login", "/registrazione", "/error", "/css/**", "/passaggi/cerca",
+                                "/passaggi/dettaglio/*")
                         .permitAll()
                      // la pagina dei veicoli è solo per i conducenti (FUN.4)
                         .requestMatchers("/veicoli").hasRole("DRIVER")
