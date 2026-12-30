@@ -5,6 +5,7 @@ import it.unibg.viavai.booking.BookingService;
 import it.unibg.viavai.booking.BookingStatus;
 import it.unibg.viavai.ride.Ride;
 import it.unibg.viavai.user.DriverRole;
+import it.unibg.viavai.user.User;
 import it.unibg.viavai.user.UserService;
 import java.security.Principal;
 import java.time.format.DateTimeFormatter;
@@ -121,8 +122,11 @@ public class RequestController {
         String days = booking.getDays().stream()
                 .map(day -> day.getDisplayName(TextStyle.FULL, locale))
                 .collect(Collectors.joining(", "));
+        User passenger = userService.findByRole(booking.getPassenger());
+        String name = passenger == null ? "-" : passenger.getFirstName() + " " + passenger.getLastName();
         return Map.of(
                 "id", booking.getId(),
+                "passenger", name,
                 "route", ride.getDepartureZone().getName() + " - " + ride.getArrivalZone().getName(),
                 "time", TIME_FORMAT.format(ride.getDepartureTime()),
                 "days", days,

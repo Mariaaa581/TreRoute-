@@ -10,6 +10,7 @@
                        <c:when test="${menuConducente}">
                 <a href="<c:url value='/veicoli'/>"><spring:message code="home.mieiVeicoli"/></a>
                 <a href="<c:url value='/passaggi/miei'/>"><spring:message code="menu.mieiPassaggi"/></a>
+                <a href="<c:url value='/passaggi/nuovo'/>"><spring:message code="menu.pubblica"/></a>
                 <a href="<c:url value='/richieste'/>"><spring:message code="home.richieste"/></a>
             </c:when>
             <c:otherwise>

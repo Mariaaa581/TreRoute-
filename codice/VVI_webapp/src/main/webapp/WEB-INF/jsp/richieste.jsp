@@ -29,6 +29,7 @@
                 <li>
                     <c:out value="${richiesta.route}"/> - <c:out value="${richiesta.time}"/><br>
                     <c:out value="${richiesta.days}"/><br>
+                    <spring:message code="richieste.passeggero"/> <c:out value="${richiesta.passenger}"/><br>
                     <spring:message code="richieste.postiLiberi"/> <c:out value="${richiesta.freeSeats}"/>
                     <form method="post" action="<c:url value='/richieste/accetta'/>">
                         <input type="hidden" name="id" value="<c:out value='${richiesta.id}'/>">
