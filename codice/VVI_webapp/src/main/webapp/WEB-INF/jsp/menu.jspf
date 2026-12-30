@@ -1,7 +1,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%-- Il menu di chi ha fatto l'accesso, in cima a ogni pagina (GUI.2). Il passeggero e il conducente hanno
-     una voce diversa: le prenotazioni oppure i veicoli --%>
+<%-- Il menu di chi ha fatto l'accesso, in cima a ogni pagina (GUI.2). Il passeggero ha la ricerca e le
+     prenotazioni, il conducente i veicoli e le richieste --%>
 <c:if test="${not empty pageContext.request.userPrincipal}">
     <nav>
         <a href="<c:url value='/'/>"><spring:message code="menu.inizio"/></a>
@@ -12,6 +12,7 @@
                 <a href="<c:url value='/richieste'/>"><spring:message code="home.richieste"/></a>
             </c:when>
             <c:otherwise>
+                <a href="<c:url value='/passaggi/cerca'/>"><spring:message code="menu.cerca"/></a>
                 <a href="<c:url value='/prenotazioni'/>"><spring:message code="home.miePrenotazioni"/></a>
             </c:otherwise>
         </c:choose>

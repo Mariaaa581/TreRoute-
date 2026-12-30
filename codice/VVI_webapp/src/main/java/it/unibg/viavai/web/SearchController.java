@@ -1,0 +1,113 @@
+package it.unibg.viavai.web;
+
+import it.unibg.viavai.ride.Ride;
+import it.unibg.viavai.ride.RideService;
+import it.unibg.viavai.ride.Zone;
+import it.unibg.viavai.ride.ZoneDistanceTable;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+/**
+ * Controller della ricerca dei passaggi (indirizzo "/passaggi/cerca", requisiti FUN.9 e GUI.7). La pagina è
+ * libera, anche per i visitatori (la regola è in SecurityConfig). La ricerca la fa RideService: qui si leggono
+ * i campi della form e si preparano i risultati.
+ */
+@Controller
+public class SearchController {
+
+    private final RideService rideService;
+
+    /**
+     * Crea il controller.
+     *
+     * @param rideService il servizio dei passaggi
+     */
+    public SearchController(RideService rideService) {
+        this.rideService = rideService;
+    }
+
+    /**
+     * Mostra la form e, se sono stati scritti i dati, i passaggi trovati.
+     *
+     * @param from   il nome della zona di partenza
+     * @param to     il nome della zona di arrivo
+     * @param day    il giorno della settimana, per esempio MONDAY
+     * @param time   l'orario da cui cercare, per esempio 07:30
+     * @param model  i dati per la pagina
+     * @param locale la lingua scelta
+     * @return il nome della pagina
+     */
+    @GetMapping("/passaggi/cerca")
+    public String search(@RequestParam(name = "from", required = false) String from,
+            @RequestParam(name = "to", required = false) String to,
+            @RequestParam(name = "day", required = false) String day,
+            @RequestParam(name = "time", required = false) String time,
+            Model model, Locale locale) {
+        model.addAttribute("zones", ZoneDistanceTable.getInstance().getZones());
+        model.addAttribute("days", Arrays.stream(DayOfWeek.values())
+                .map(value -> Map.of(
+                        "value", value.name(),
+                        "label", value.getDisplayName(TextStyle.FULL, locale)))
+                .toList());
+        model.addAttribute("from", from);
+        model.addAttribute("to", to);
+        model.addAttribute("day", day);
+        model.addAttribute("time", time);
+        if (from == null && to == null && day == null && time == null) {
+            return "cerca"; // prima visita: solo la form
+        }
+        Zone departure = zoneOf(from);
+        Zone arrival = zoneOf(to);
+        DayOfWeek weekDay = dayOf(day);
+        LocalTime fromTime = timeOf(time);
+        if (departure == null || arrival == null || weekDay == null || fromTime == null) {
+            model.addAttribute("incomplete", true);
+        } else {
+            model.addAttribute("results", rideService.search(departure, arrival, weekDay, fromTime).stream()
+                    .map(ride -> row(ride, locale))
+                    .toList());
+        }
+        return "cerca";
+    }
+
+    private static Zone zoneOf(String name) {
+        return name == null || name.isBlank() ? null : new Zone(name);
+    }
+
+    private static DayOfWeek dayOf(String name) {
+        return Arrays.stream(DayOfWeek.values())
+                .filter(value -> value.name().equals(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static LocalTime timeOf(String text) {
+        try {
+            return text == null ? null : LocalTime.parse(text);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private static Map<String, Object> row(Ride ride, Locale locale) {
+        String days = ride.getWeekDays().stream()
+                .map(value -> value.getDisplayName(TextStyle.FULL, locale))
+                .collect(Collectors.joining(", "));
+        return Map.of(
+                "route", ride.getDepartureZone().getName() + " - " + ride.getArrivalZone().getName(),
+                "time", ride.getDepartureTime().toString(),
+                "days", days,
+                "freeSeats", ride.getFreeSeats(),
+                "price", ride.getPrice());
+    }
+}

@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%-- Pagina iniziale: presenta Viavai (GUI.3). Chi ha fatto l'accesso vede la sua email (il menu in cima è in
+<%-- Pagina iniziale: presenta Viavai e porta alla ricerca (GUI.3). Chi ha fatto l'accesso vede la sua email (il menu in cima è in
      menu.jspf), gli altri i collegamenti alla registrazione e all'accesso. I testi stanno in
      messages.properties (italiano) e messages_en.properties (inglese): la lingua la sceglie chi guarda (GUI.1) --%>
 <!DOCTYPE html>
@@ -15,6 +15,7 @@
 <%@ include file="lingua.jspf" %>
 <h1><spring:message code="home.benvenuto"/> <c:out value="${nome}"/></h1>
 <p><spring:message code="home.presentazione"/></p>
+<p><a href="<c:url value='/passaggi/cerca'/>"><spring:message code="home.cercaPassaggio"/></a></p>
 <c:choose>
     <c:when test="${not empty utente}">
         <p><spring:message code="home.accessoCome"/> <c:out value="${utente}"/>.</p>
