@@ -34,14 +34,16 @@ nav form {
     margin: 0 0 0 auto;
 }
 
-input {
+input,
+select {
     width: 100%;
     max-width: 20rem;
     padding: 0.5rem;
     font-size: 1rem;
 }
 
-input[type="radio"] {
+input[type="radio"],
+input[type="checkbox"] {
     width: auto;
 }
 
