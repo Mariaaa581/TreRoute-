@@ -2,6 +2,7 @@ package it.unibg.viavai.booking;
 
 import it.unibg.viavai.ride.Ride;
 import it.unibg.viavai.ride.RideStatus;
+import it.unibg.viavai.user.DriverRole;
 import it.unibg.viavai.user.PassengerRole;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -251,6 +252,21 @@ public class BookingService {
             throw new IllegalArgumentException("Il passeggero non può essere nullo");
         }
         return bookings.stream().filter(booking -> booking.getPassenger() == passenger).toList();
+    }
+
+    /**
+     * Restituisce le prenotazioni di tutti i passaggi di un conducente, in ordine di creazione, in qualsiasi
+     * stato. Serve alla pagina "Richieste" del conducente (GUI.10).
+     *
+     * @param driver il conducente
+     * @return le prenotazioni sui suoi passaggi, non modificabili
+     * @throws IllegalArgumentException se il conducente manca
+     */
+    public List<Booking> getBookingsForDriver(DriverRole driver) {
+        if (driver == null) {
+            throw new IllegalArgumentException("Il conducente non può essere nullo");
+        }
+        return bookings.stream().filter(booking -> booking.getRide().getDriver() == driver).toList();
     }
 
     private Booking known(Booking booking) {

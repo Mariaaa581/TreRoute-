@@ -121,7 +121,7 @@ class BookingServiceTest {
     }
 
     // richiesta del posto (FUN.10)
-    
+
     @Test
     void ogniPrenotazioneHaUnIdentificativoDiverso() {
         Booking prima = service.requestSeat(ride, anna, MONDAY);
@@ -558,6 +558,28 @@ class BookingServiceTest {
     void gliElenchiVoglionoUnPassaggioEUnPasseggero() {
         assertThrows(IllegalArgumentException.class, () -> service.getBookingsForRide(null));
         assertThrows(IllegalArgumentException.class, () -> service.getBookingsForPassenger(null));
+    }
+
+    @Test
+    void ilConducenteVedeSoloLePrenotazioniDeiSuoiPassaggi() {
+        Ride altroSuo = passaggio(3);
+        DriverRole altro = new DriverRole();
+        Vehicle suaAuto = new Vehicle("Fiat Punto", "EF456GH", 5);
+        altro.addVehicle(suaAuto);
+        Ride diUnAltro = new RideBuilder()
+                .driver(altro)
+                .vehicle(suaAuto)
+                .route(seriate, dalmine)
+                .schedule(LocalTime.of(8, 0), MONDAY)
+                .offeredSeats(2)
+                .price(new BigDecimal("0.50"))
+                .build();
+        Booking prima = service.requestSeat(ride, anna, MONDAY);
+        service.requestSeat(diUnAltro, anna, MONDAY);
+        Booking seconda = service.requestSeat(altroSuo, luca, MONDAY);
+
+        assertEquals(List.of(prima, seconda), service.getBookingsForDriver(driver));
+        assertThrows(IllegalArgumentException.class, () -> service.getBookingsForDriver(null));
     }
 
     @Test
