@@ -1,6 +1,7 @@
 package it.unibg.viavai.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import it.unibg.viavai.booking.Booking;
@@ -233,6 +234,33 @@ class RichiesteJspTest {
         accedi("richieste.passeggero@example.com");
 
         assertEquals(403, apri("/richieste").statusCode());
+    }
+
+    @Test
+    void ilConducenteVedeIlNomeDiChiChiede() throws Exception {
+        Booking prima = chiediDeiPosti("richieste.nome@example.com", "RI007AA", 2,
+                "richieste.posto8@example.com").get(0);
+        User luca = userService.register(new User("Luca", "Verdi", "richieste.luca@example.com",
+                passwordEncoder.encode(PASSWORD)), new PassengerRole());
+        bookingService.requestSeat(prima.getRide(), (PassengerRole) luca.getRole(), Set.of(DayOfWeek.MONDAY));
+        accedi("richieste.nome@example.com");
+
+        String pagina = apri("/richieste").body();
+
+        assertTrue(pagina.contains("Richiesta di: Anna Bianchi"));
+        assertTrue(pagina.contains("Richiesta di: Luca Verdi"));
+    }
+
+    @Test
+    void soloIlMenuDelConducentePortaAllaPubblicazione() throws Exception {
+        registra("richieste.menu@example.com", new DriverRole());
+        registra("richieste.menu.passeggero@example.com", new PassengerRole());
+
+        accedi("richieste.menu@example.com");
+        assertTrue(apri("/").body().contains("href=\"/passaggi/nuovo\""));
+
+        accedi("richieste.menu.passeggero@example.com");
+        assertFalse(apri("/").body().contains("href=\"/passaggi/nuovo\""));
     }
 
     @Test
