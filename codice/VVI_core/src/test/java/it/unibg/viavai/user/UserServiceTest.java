@@ -85,4 +85,18 @@ class UserServiceTest {
         assertEquals(1, driver.getVehicles().size());
         assertSame(vehicle, driver.getVehicles().get(0));
     }
+
+    @Test
+    void siRitrovaUnUtenteDalSuoRuolo() {
+        UserService service = new UserService();
+        User anna = service.register(new User("Anna", "Bianchi", "anna@example.com", "segreta"),
+                new PassengerRole());
+        User luca = service.register(new User("Luca", "Verdi", "luca@example.com", "segreta"),
+                new PassengerRole());
+
+        assertSame(anna, service.findByRole(anna.getRole()));
+        assertSame(luca, service.findByRole(luca.getRole()));
+        assertNull(service.findByRole(new PassengerRole()));
+        assertNull(service.findByRole(null));
+    }
 }
