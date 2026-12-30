@@ -43,6 +43,8 @@ public class SecurityConfig {
                         .requestMatchers("/passaggi/nuovo/**", "/passaggi/pubblicato").hasRole("DRIVER")
                         // le richieste di un posto le decide solo il conducente (FUN.11, GUI.10)
                         .requestMatchers("/richieste/**").hasRole("DRIVER")
+                        // l'elenco dei propri passaggi e l'annullamento sono solo per i conducenti (GUI.13, FUN.14)
+                        .requestMatchers("/passaggi/miei/**").hasRole("DRIVER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

@@ -309,4 +309,23 @@ class RideServiceTest {
         assertTrue(service.findById(ride.getId() + 1).isEmpty());
         assertTrue(service.findById(null).isEmpty());
     }
+
+    // i passaggi del conducente (GUI.13)
+
+    @Test
+    void ilConducenteVedeISuoiPassaggiAncheAnnullatiInOrdineDiOrario() {
+        Ride tardi = pubblica(LocalTime.of(18, 0));
+        Ride presto = pubblica(LocalTime.of(7, 0));
+        service.cancelRide(tardi);
+
+        assertEquals(List.of(presto, tardi), service.getRidesForDriver(driver));
+    }
+
+    @Test
+    void unAltroConducenteNonVedeQueiPassaggi() {
+        pubblica(LocalTime.of(7, 0));
+
+        assertTrue(service.getRidesForDriver(new DriverRole()).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> service.getRidesForDriver(null));
+    }
 }
