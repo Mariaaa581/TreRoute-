@@ -15,6 +15,14 @@ public interface UserRepository {
     User findByEmail(String emailKey);
 
     /**
+     * Cerca l'utente che ha un certo ruolo. Serve, per esempio, per scrivere il nome di chi ha chiesto un posto.
+     *
+     * @param role il ruolo cercato, proprio quell'oggetto
+     * @return l'utente, oppure null se non c'è
+     */
+    User findByRole(Role role);
+
+    /**
      * Salva un utente nuovo, con il suo ruolo.
      *
      * @param emailKey l'email in minuscolo e senza spazi ai lati, diversa per ogni utente

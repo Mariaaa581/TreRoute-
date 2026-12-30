@@ -91,6 +91,19 @@ public class UserService {
         return repository.findByEmail(normalize(email));
     }
 
+    /**
+     * Cerca l'utente che ha un certo ruolo, per esempio il passeggero di una prenotazione.
+     *
+     * @param role il ruolo cercato
+     * @return l'utente, oppure null se il ruolo manca o non è di nessun utente
+     */
+    public User findByRole(Role role) {
+        if (role == null) {
+            return null;
+        }
+        return repository.findByRole(role);
+    }
+
     private String normalize(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }

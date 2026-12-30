@@ -2,6 +2,7 @@ package it.unibg.viavai.data;
 
 import it.unibg.viavai.user.DriverRole;
 import it.unibg.viavai.user.PassengerRole;
+import it.unibg.viavai.user.Role;
 import it.unibg.viavai.user.User;
 import it.unibg.viavai.user.UserRepository;
 import it.unibg.viavai.user.Vehicle;
@@ -41,6 +42,12 @@ public class JpaUserRepository implements UserRepository {
         return users.findByEmailKey(emailKey)
                 .map(row -> loaded.computeIfAbsent(row.getId(), id -> toUser(row)))
                 .orElse(null);
+    }
+
+    @Override
+    public User findByRole(Role role) {
+        // un ruolo si ha in mano solo dopo aver caricato il suo utente: basta cercare tra quelli già caricati
+        return loaded.values().stream().filter(user -> user.getRole() == role).findFirst().orElse(null);
     }
 
     @Override

@@ -17,6 +17,11 @@ public class InMemoryUserRepository implements UserRepository {
     }
 
     @Override
+    public User findByRole(Role role) {
+        return usersByEmail.values().stream().filter(user -> user.getRole() == role).findFirst().orElse(null);
+    }
+
+    @Override
     public void save(String emailKey, User user) {
         usersByEmail.put(emailKey, user);
     }
