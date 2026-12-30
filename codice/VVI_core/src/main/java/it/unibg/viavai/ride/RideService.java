@@ -1,5 +1,6 @@
 package it.unibg.viavai.ride;
 
+import it.unibg.viavai.user.DriverRole;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -175,6 +176,24 @@ public class RideService {
      */
     public Optional<Ride> findById(Long id) {
         return rides.stream().filter(ride -> ride.getId().equals(id)).findFirst();
+    }
+
+    /**
+     * Restituisce i passaggi pubblicati da un conducente, anche quelli annullati, in ordine di orario
+     * (requisito GUI.13).
+     *
+     * @param driver il conducente
+     * @return i suoi passaggi, forse nessuno
+     * @throws IllegalArgumentException se il conducente manca
+     */
+    public List<Ride> getRidesForDriver(DriverRole driver) {
+        if (driver == null) {
+            throw new IllegalArgumentException("Il conducente non può essere nullo");
+        }
+        return rides.stream()
+                .filter(ride -> ride.getDriver() == driver)
+                .sorted(Comparator.comparing(Ride::getDepartureTime))
+                .toList();
     }
 
     /** Descrive la tratta di un passaggio per i messaggi di log, per esempio "Seriate-Dalmine". */
