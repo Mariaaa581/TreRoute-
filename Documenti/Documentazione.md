@@ -319,16 +319,14 @@ La figura seguente è la vista *Composition* di StanIDE, il plugin di Eclipse ch
 
 | Livello | Dove sta | A che punto siamo |
 |---|---|---|
-| Pagine | `VVI_webapp`: pagine JSP, controller, sicurezza e lingua | Ci sono la pagina iniziale, l'accesso e la registrazione, in italiano e in inglese. Le altre pagine sono previste. |
-| Logica | `VVI_core`: package `user`, `ride` e `booking` | Fatta, con i dati in memoria: utenti, passaggi, prezzo massimo, prenotazioni e notifiche. |
-| Accesso ai dati | Spring Data JPA con H2 | Previsto: H2 e JPA sono già configurati, ma non ci sono ancora né entità né repository. |
-
-Le regole dell'applicazione (il prezzo massimo, i posti liberi, gli stati delle prenotazioni, la scadenza delle richieste) stanno tutte nel livello della logica, non nelle pagine. Per questo valgono in qualsiasi modo si arrivi al servizio: da una pagina o, in futuro, dall'API REST. Per esempio un passaggio con un prezzo sopra il massimo viene rifiutato da `RideService` e non viene salvato (NFR.3, TC.96).
+| Pagine | `VVI_webapp`: pagine JSP, controller, sicurezza e lingua | Ci sono accesso, registrazione, veicoli, pubblicazione e ricerca dei passaggi, i miei passaggi, prenotazioni, richieste e notifiche, in italiano e in inglese (il testo delle notifiche per ora è solo in italiano). Manca la pagina per chiedere un posto. |
+| Logica | `VVI_core`: package `user`, `ride` e `booking` | Fatta: utenti, passaggi, prezzo massimo, prenotazioni e notifiche. |
+| Accesso ai dati | Spring Data JPA con H2 | Utenti e veicoli sono salvati nel database H2 (in memoria). Passaggi, prenotazioni e notifiche per ora stanno solo in memoria. |
 
 Due esempi del percorso di una richiesta:
 
 - **Registrazione (FUN.1).** Il browser invia il modulo a `RegistrationController`, con i dati in `RegistrationForm`. Il controller cifra la password con il `PasswordEncoder` della sicurezza e chiama `UserService.register`. Se va bene, manda l'utente alla pagina di accesso. Se i dati non vanno, mostra di nuovo il modulo con l'errore, scritto nella lingua scelta.
-- **Richiesta di un posto (FUN.10, FUN.13).** `BookingService.requestSeat` crea la prenotazione, nello stato `REQUESTED`, e avvisa gli osservatori. `NotificationService`, che `CoreConfig` ha registrato, crea una notifica per il passeggero e una per il conducente. Le pagine per questo percorso sono previste, mentre i servizi ci sono già e sono provati dai test.
+- **Richiesta di un posto (FUN.10, FUN.13).** `BookingService.requestSeat` crea la prenotazione, nello stato `REQUESTED`, e avvisa gli osservatori. `NotificationService`, che `CoreConfig` ha registrato, crea una notifica per il passeggero e una per il conducente.
 
 Poiché `VVI_core` non conosce Spring, i suoi test sono test di unità normali, senza server né database; `VVI_webapp` ha i suoi test con Spring (capitolo 5).
 
