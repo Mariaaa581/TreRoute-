@@ -262,7 +262,48 @@ Facciamo tre tipi di test: di unità (soprattutto sui servizi, con Mockito al po
 
 ## 4. Design
 #### 4.1 Diagrammi UML
-*Da completare.*
+
+I diagrammi descrivono Viavai da punti di vista diversi. I file StarUML sono nella cartella [uml](uml), e in [uml/README.md](uml/README.md) ogni diagramma è spiegato nel dettaglio.
+
+##### 4.1.1 Casi d'uso
+Chi usa l'applicazione (Guest, Registered user, Passenger e Driver) e che cosa può fare.
+
+![Diagramma dei casi d'uso](immagini/UseCase.png)
+
+##### 4.1.2 Classi
+Le classi dei package `user`, `ride` e `booking` e le loro relazioni.
+
+![Diagramma delle classi](immagini/Class_Viavai.png)
+
+##### 4.1.3 Attività
+Il percorso di una prenotazione, dalla ricerca del passaggio fino alla conferma o all'annullamento.
+
+![Diagramma delle attività](immagini/Activity_Viavai.png)
+
+##### 4.1.4 Macchina a stati
+Gli stati di una prenotazione e come si passa dall'uno all'altro.
+
+![Diagramma di macchina a stati](immagini/StateMachine_Booking.png)
+
+##### 4.1.5 Sequenza
+La richiesta di un posto e l'accettazione, messaggio per messaggio.
+
+![Diagramma di sequenza](immagini/Sequence_Booking.png)
+
+##### 4.1.6 Comunicazione
+Come collaborano gli oggetti, dalla registrazione all'accettazione di un posto.
+
+![Diagramma di comunicazione](immagini/Communication_Viavai.png)
+
+##### 4.1.7 Componenti
+I componenti di `VVI_webapp` e `VVI_core` e le parti esterne. L'API REST e la scadenza automatica delle richieste sono previste, ma non ancora nel codice.
+
+![Diagramma dei componenti](immagini/Component_Viavai.png)
+
+##### 4.1.8 Package
+I package dei due moduli e quali usano quali.
+
+![Diagramma dei package](immagini/Package_Viavai.png)
 
 #### 4.2 Architettura del software
 
