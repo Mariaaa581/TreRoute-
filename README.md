@@ -61,33 +61,34 @@ Non fanno parte della prima versione: i pagamenti dentro l'app (il passeggero pa
 
 ## A che punto siamo
 
-*Aggiornato il 17/12/2026.*
+*Aggiornato il 31/12/2026.*
 
 | Sprint | Contenuto | Stato |
 |---|---|---|
 | 1 | Requisiti | fatto |
-| 2 | Modello e dati | in corso: classi, utenti, passaggi, zone e prezzo sono fatti, manca il database |
-| 3 | Servizi | in corso: passaggi, prenotazioni, notifiche, registrazione e accesso sono fatti, mancano le API REST |
-| 4 | Interfaccia e test | in corso (scadenza 20/12): ci sono tre pagine e 221 test, mancano le altre pagine |
+| 2 | Modello e dati | in corso: classi, utenti, passaggi, zone e prezzo sono fatti; utenti e veicoli passano dal database, passaggi, prenotazioni e notifiche sono ancora solo in memoria |
+| 3 | Servizi | in corso: passaggi, prenotazioni, notifiche, registrazione e accesso sono fatti; mancano le API REST e la scadenza automatica delle richieste |
+| 4 | Interfaccia e test | in corso (scadenza 20/12): ci sono 12 pagine e 357 test, manca la pagina per chiedere un posto |
 
 Lo stato di ogni attività si vede dalla board del progetto e dalle issue.
 
 **Cosa c'è già**
 
-- **Requisiti e diagrammi**: i requisiti e i diagrammi dei casi d'uso, delle classi, delle attività e della macchina a stati della prenotazione.
+- **Requisiti e diagrammi**: i requisiti e i diagrammi dei casi d'uso, delle classi, dei package, dei componenti, di sequenza, di comunicazione, delle attività e della macchina a stati della prenotazione.
 - **`VVI_core`** (la logica, senza pagine web): utenti con il ruolo di conducente o di passeggero, pubblicazione, ricerca e annullamento dei passaggi con il controllo del prezzo massimo, zone e distanze, prenotazioni (richiesta, accettazione, rifiuto, annullamento e scadenza dopo 48 ore) e notifiche.
-- **`VVI_webapp`** (le pagine): pagina iniziale, registrazione con la scelta del ruolo, accesso e uscita. Le password sono cifrate.
-- **Test**: 221 test automatici con JUnit 5 (172 in `VVI_core` e 49 in `VVI_webapp`), tutti superati il 16/12/2026.
-- **Documentazione**: introduzione, gestione del progetto, requisiti e casi di test.
+- **`VVI_webapp`** (le pagine, in italiano e in inglese): pagina iniziale, registrazione con la scelta del ruolo, accesso e uscita, veicoli, pubblicazione di un passaggio, ricerca e dettaglio, «I miei passaggi» con l'annullamento, richieste da accettare o rifiutare, «Le mie prenotazioni» e notifiche. Le password sono cifrate.
+- **Database**: utenti e veicoli sono salvati in H2. H2 sta in memoria: quando l'applicazione si ferma si riparte dai dati di prova.
+- **Test**: 357 test automatici con JUnit 5 (200 in `VVI_core` e 157 in `VVI_webapp`), tutti superati il 31/12/2026.
+- **Documentazione**: introduzione, gestione del progetto, requisiti, casi di test, architettura e analisi con StanIDE.
 
 **Cosa manca ancora**
 
-- Le pagine per pubblicare e cercare i passaggi, chiedere un posto e accettare o rifiutare le richieste. Per ora questa logica è solo in `VVI_core` e si prova con i test.
-- Il database: per ora utenti e dati stanno in memoria e si perdono quando l'applicazione si ferma. È previsto H2.
-- Le API REST, le notifiche nelle pagine e la traduzione in italiano e in inglese.
-- I diagrammi di sequenza e di comunicazione.
-- Nella documentazione: i casi di test di prenotazioni e accesso, il design e la manutenzione.
-
+- La pagina per chiedere un posto.
+- Il database per passaggi, prenotazioni e notifiche.
+- Le API REST e la scadenza automatica delle richieste rimaste senza risposta per 48 ore.
+- La traduzione in inglese del testo delle notifiche.
+- Nella documentazione: i diagrammi e i design pattern nel capitolo 4, e le righe dei test più recenti nel capitolo 5.
+  
 ## Come avviare il progetto
 
 Servono solo **Java 17** (o più recente) e **Maven**. La prima volta serve internet, perché Maven scarica le librerie. Dalla cartella principale del repository:
