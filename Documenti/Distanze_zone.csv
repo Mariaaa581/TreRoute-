@@ -23,24 +23,24 @@ Dalmine;Zogno;18,5;22
 Dalmine;Ponte San Pietro;6,5;10
 Dalmine;Clusone;47,0;47
 Dalmine;Sarnico;36,0;37
-Treviglio;Romano di Lombardia;17,0;
-Treviglio;Albino;39,0;
-Treviglio;Zogno;39,5;
-Treviglio;Ponte San Pietro;27,5;
-Treviglio;Clusone;61,0;
-Treviglio;Sarnico;42,0;
-Romano di Lombardia;Albino;31,5;
-Romano di Lombardia;Zogno;42,0;
-Romano di Lombardia;Ponte San Pietro;35,5;
-Romano di Lombardia;Clusone;54,0;
-Romano di Lombardia;Sarnico;25,0;
-Albino;Zogno;30,5;
-Albino;Ponte San Pietro;24,0;
-Albino;Clusone;22,5;
-Albino;Sarnico;34,5;
-Zogno;Ponte San Pietro;12,0;
-Zogno;Clusone;52,5;
-Zogno;Sarnico;45,0;
-Ponte San Pietro;Clusone;46,0;
-Ponte San Pietro;Sarnico;38,5;
-Clusone;Sarnico;57,0;
+Treviglio;Romano di Lombardia;17,0;14,5
+Treviglio;Albino;39,0;38,5
+Treviglio;Zogno;39,5;39,5
+Treviglio;Ponte San Pietro;27,5;27,7
+Treviglio;Clusone;61,0;59,4
+Treviglio;Sarnico;42,0;50,3
+Romano di Lombardia;Albino;31,5;33,3
+Romano di Lombardia;Zogno;42,0;43,3
+Romano di Lombardia;Ponte San Pietro;35,5;31,5
+Romano di Lombardia;Clusone;54,0;54,2
+Romano di Lombardia;Sarnico;25,0;29,0
+Albino;Zogno;30,5;27,9
+Albino;Ponte San Pietro;24,0;26,2
+Albino;Clusone;22,5;21,2
+Albino;Sarnico;34,5;38,3
+Zogno;Ponte San Pietro;12,0;16,2
+Zogno;Clusone;52,5;48
+Zogno;Sarnico;45,0;50,5
+Ponte San Pietro;Clusone;46,0;47,1
+Ponte San Pietro;Sarnico;38,5;39,2
+Clusone;Sarnico;57,0;42,1
