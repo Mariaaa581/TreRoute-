@@ -88,7 +88,9 @@ Viavai è un'applicazione web di carpooling per i tragitti brevi che si fanno tu
 
 **Cosa non facciamo.** Abbiamo deciso di lasciare fuori dalla prima versione i pagamenti dentro l'app (il passeggero paga il conducente direttamente, in contanti), il GPS in tempo reale durante il viaggio, un'app mobile nativa (Viavai è un'applicazione web, che però si adatta anche allo schermo del telefono) e i servizi esterni di mappe.
 
-**Le zone.** Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso la provincia di Bergamo in 10 zone (Bergamo, Seriate, Dalmine, Treviglio, Romano di Lombardia, Albino, Zogno, Ponte San Pietro, Clusone e Sarnico) e salviamo nel database la distanza in km tra ogni coppia di zone, cioè 45 distanze. Da questa distanza parte il calcolo del prezzo massimo. La tabella è nel file `Documenti/Distanze_zone.csv`.
+**Le zone.** Non usando le mappe, non calcoliamo le distanze in modo dinamico. Abbiamo diviso la provincia di Bergamo in 10 zone (Bergamo, Seriate, Dalmine, Treviglio, Romano di Lombardia, Albino, Zogno, Ponte San Pietro, Clusone e Sarnico) e salviamo la distanza in km tra ogni coppia di zone, cioè 45 distanze. Da questa distanza parte il calcolo del prezzo massimo. La tabella è nel file `Documenti/Distanze_zone.csv`.
+
+Il 31/12/2026 abbiamo controllato su Google Maps (percorso in auto) le distanze che erano ancora stime.
 
 #### 1.2 Struttura del documento
 Questo documento raccoglie tutta la documentazione del progetto, tranne il project plan, che è un documento a parte. Come nel documento del ventilatore polmonare visto a lezione, inizia con le definizioni e le abbreviazioni usate ed è diviso in sei capitoli:
