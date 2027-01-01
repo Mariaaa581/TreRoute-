@@ -8,6 +8,8 @@ import it.unibg.viavai.ride.RideBuilder;
 import it.unibg.viavai.ride.RideService;
 import it.unibg.viavai.ride.Zone;
 import it.unibg.viavai.user.DriverRole;
+import it.unibg.viavai.user.User;
+import it.unibg.viavai.user.UserService;
 import it.unibg.viavai.user.Vehicle;
 import java.math.RoundingMode;
 import java.net.URI;
@@ -17,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +37,9 @@ class RicercaJspTest {
     @Autowired
     private RideService rideService;
 
+    @Autowired
+    private UserService userService;
+
     private HttpResponse<String> apri(String indirizzo) throws Exception {
         HttpRequest richiesta = HttpRequest.newBuilder(URI.create("http://localhost:" + porta + indirizzo))
                 .GET()
@@ -45,7 +51,10 @@ class RicercaJspTest {
     private String pubblica(String da, String a, LocalTime orario) {
         DriverRole guida = new DriverRole();
         Vehicle auto = new Vehicle("Fiat Panda", "CE001AA", 5);
-        guida.addVehicle(auto);
+        // i passaggi si salvano nel database, quindi il conducente e il veicolo vanno registrati
+        userService.register(new User("Marco", "Rossi", "ricerca.%s@example.com".formatted(UUID.randomUUID()),
+                "segreta"), guida);
+        userService.addVehicle(guida, auto);
         Zone partenza = new Zone(da);
         Zone arrivo = new Zone(a);
         return rideService.publishRide(new RideBuilder()
