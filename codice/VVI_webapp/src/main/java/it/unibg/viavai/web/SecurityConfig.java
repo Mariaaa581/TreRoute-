@@ -3,11 +3,15 @@ package it.unibg.viavai.web;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
  * Regole di sicurezza dell'applicazione (requisiti FUN.1, FUN.3, FUN.9 e NFR.4): la pagina iniziale, la ricerca
@@ -17,6 +21,30 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /**
+     * Le regole dell'API REST (indirizzi /api/...): a ogni richiesta si scrivono email e password (HTTP
+     * Basic), senza sessione e senza pagina di accesso. Pubblicare un passaggio è solo per i conducenti.
+     * L'API non usa il cookie di accesso delle pagine e accetta solo JSON, che la form di un altro sito non può
+     * inviare: per questo qui non serve il token CSRF.
+     *
+     * @param http la configurazione di sicurezza da riempire
+     * @return le regole di sicurezza dell'API
+     * @throws Exception se Spring Security non riesce a costruire le regole
+     */
+    @Bean
+    @Order(1)
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher(PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
+                .authorizeHttpRequests(richieste -> richieste
+                        .requestMatchers("/api/passaggi/**").hasRole("DRIVER")
+                        .anyRequest().authenticated())
+                .httpBasic(Customizer.withDefaults())
+                .sessionManagement(sessione -> sessione.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable());
+        return http.build();
+    }
 
     /**
      * Sceglie quali pagine sono libere e quali no, come si fa l'accesso (con la form di /login,
