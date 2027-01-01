@@ -4,6 +4,9 @@
      chi ha fatto l'accesso e il collegamento per cambiare lingua (GUI.1). I due collegamenti della lingua
      aggiungono all'indirizzo della pagina il parametro lang, che legge LanguageConfig --%>
 <link rel="stylesheet" href="<c:url value='/css/style.css'/>">
+<header class="testata">
+    <a href="<c:url value='/'/>"><img class="logo" src="<c:url value='/img/LogoViavai.png'/>" alt="Viavai"></a>
+</header>
 <%@ include file="menu.jspf" %>
 <p>
     <spring:message code="lingua.etichetta"/>:
