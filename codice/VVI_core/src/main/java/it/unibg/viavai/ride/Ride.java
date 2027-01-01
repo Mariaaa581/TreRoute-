@@ -139,9 +139,28 @@ public class Ride {
         return id;
     }
 
-    /** L'identificativo lo assegna {@link RideService} quando il passaggio viene pubblicato. */
-    void setId(Long id) {
+    /**
+     * Assegna l'identificativo: lo fa chi salva il passaggio ({@link RideRepository}).
+     *
+     * @param id l'identificativo
+     */
+    public void setId(Long id) {
         this.id = id;
+    }
+
+    /**
+     * Rimette i posti liberi e lo stato salvati: serve a chi rilegge il passaggio dal database.
+     *
+     * @param savedFreeSeats i posti liberi salvati, da 0 ai posti offerti
+     * @param savedStatus lo stato salvato
+     * @throws IllegalArgumentException se i posti liberi non vanno bene o se manca lo stato
+     */
+    public void restore(int savedFreeSeats, RideStatus savedStatus) {
+        if (savedFreeSeats < 0 || savedFreeSeats > offeredSeats || savedStatus == null) {
+            throw new IllegalArgumentException("Servono lo stato e da 0 a " + offeredSeats + " posti liberi");
+        }
+        freeSeats = savedFreeSeats;
+        status = savedStatus;
     }
 
     /**

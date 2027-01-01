@@ -9,15 +9,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicLong;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
  * Servizio dei passaggi: li pubblica controllando il prezzo, li cerca e li annulla
- * (requisiti FUN.5, FUN.6, FUN.7, FUN.9 e FUN.14). Per ora i passaggi restano in memoria.
- * Quando arriverà il database, cambierà solo il modo di salvarli.
+ * (requisiti FUN.5, FUN.6, FUN.7, FUN.9 e FUN.14). Dove si salvano i passaggi lo decide il
+ * {@link RideRepository}: in memoria nei test di VVI_core, nel database nell'applicazione web.
  */
 public class RideService {
 
@@ -33,33 +31,59 @@ public class RideService {
     /** Le distanze tra le zone. */
     private final ZoneDistanceTable zoneDistances;
 
-    /** I passaggi pubblicati, anche quelli annullati. */
-    private final List<Ride> rides = new CopyOnWriteArrayList<>();
-
-    /** L'ultimo identificativo dato a un passaggio. */
-    private final AtomicLong lastId = new AtomicLong();
+    /** Dove vengono conservati i passaggi. */
+    private final RideRepository repository;
 
     /**
-     * Crea il servizio con la regola di condivisione delle spese (0,20 € al chilometro)
-     * e con l'unica tabella delle distanze dell'applicazione.
+     * Crea il servizio con i passaggi in memoria, con la regola di condivisione delle spese
+     * (0,20 € al chilometro) e con l'unica tabella delle distanze dell'applicazione.
      */
     public RideService() {
-        this(new CostSharingPricingStrategy(), ZoneDistanceTable.getInstance());
+        this(new InMemoryRideRepository());
     }
 
     /**
-     * Crea il servizio con una regola dei prezzi e una tabella delle distanze a scelta.
+     * Crea il servizio che conserva i passaggi nel repository indicato, con la regola di condivisione delle
+     * spese e con l'unica tabella delle distanze dell'applicazione.
+     *
+     * @param repository dove vengono conservati i passaggi
+     * @throws IllegalArgumentException se il repository manca
+     */
+    public RideService(RideRepository repository) {
+        this(new CostSharingPricingStrategy(), ZoneDistanceTable.getInstance(), repository);
+    }
+
+    /**
+     * Crea il servizio con una regola dei prezzi e una tabella delle distanze a scelta, con i passaggi
+     * in memoria.
      *
      * @param pricingStrategy la regola che calcola il prezzo massimo
      * @param zoneDistances la tabella delle distanze tra le zone
      * @throws IllegalArgumentException se la regola o la tabella mancano
      */
     public RideService(PricingStrategy pricingStrategy, ZoneDistanceTable zoneDistances) {
+        this(pricingStrategy, zoneDistances, new InMemoryRideRepository());
+    }
+
+    /**
+     * Crea il servizio con una regola dei prezzi, una tabella delle distanze e un repository a scelta.
+     *
+     * @param pricingStrategy la regola che calcola il prezzo massimo
+     * @param zoneDistances la tabella delle distanze tra le zone
+     * @param repository dove vengono conservati i passaggi
+     * @throws IllegalArgumentException se manca la regola, la tabella o il repository
+     */
+    public RideService(PricingStrategy pricingStrategy, ZoneDistanceTable zoneDistances,
+            RideRepository repository) {
         if (pricingStrategy == null || zoneDistances == null) {
             throw new IllegalArgumentException("Servono la regola dei prezzi e la tabella delle distanze");
         }
+        if (repository == null) {
+            throw new IllegalArgumentException("Serve il repository dei passaggi");
+        }
         this.pricingStrategy = pricingStrategy;
         this.zoneDistances = zoneDistances;
+        this.repository = repository;
     }
 
     /**
@@ -75,7 +99,7 @@ public class RideService {
         if (ride == null) {
             throw new IllegalArgumentException("Il passaggio non può essere nullo");
         }
-        if (rides.contains(ride)) {
+        if (ride.getId() != null) {
             throw new IllegalArgumentException("Il passaggio è già stato pubblicato");
         }
         BigDecimal max = maxPrice(ride.getDepartureZone(), ride.getArrivalZone(), ride.getOfferedSeats());
@@ -84,8 +108,7 @@ public class RideService {
                     ride.getPrice(), max);
             throw new IllegalArgumentException("Il prezzo supera il massimo consentito di " + max + " €");
         }
-        ride.setId(lastId.incrementAndGet());
-        rides.add(ride);
+        repository.save(ride);
         LOG.info("Pubblicato un passaggio {} (posti: {}, prezzo: {} €)", route(ride), ride.getOfferedSeats(),
                 ride.getPrice());
         return ride;
@@ -107,7 +130,7 @@ public class RideService {
         if (from == null || to == null || day == null || time == null) {
             throw new IllegalArgumentException("Servono zona di partenza, zona di arrivo, giorno e orario");
         }
-        List<Ride> candidates = rides.stream()
+        List<Ride> candidates = repository.findAll().stream()
                 .filter(ride -> ride.getStatus() == RideStatus.ACTIVE)
                 .filter(ride -> ride.getFreeSeats() > 0)
                 .filter(ride -> ride.getDepartureZone().equals(from) && ride.getArrivalZone().equals(to))
@@ -161,11 +184,22 @@ public class RideService {
      * @throws IllegalArgumentException se il passaggio manca o non è stato pubblicato con questo servizio
      */
     public void cancelRide(Ride ride) {
-        if (ride == null || !rides.contains(ride)) {
-            throw new IllegalArgumentException("Il passaggio non è stato pubblicato");
-        }
+        checkPublished(ride);
         ride.cancel();
+        repository.save(ride);
         LOG.info("Annullato il passaggio {}", route(ride));
+    }
+
+    /**
+     * Salva i posti liberi e lo stato di un passaggio pubblicato. Serve dopo un cambio di una prenotazione,
+     * che toglie o libera un posto.
+     *
+     * @param ride il passaggio cambiato
+     * @throws IllegalArgumentException se il passaggio manca o non è stato pubblicato con questo servizio
+     */
+    public void updateRide(Ride ride) {
+        checkPublished(ride);
+        repository.save(ride);
     }
 
     /**
@@ -175,7 +209,7 @@ public class RideService {
      * @return il passaggio, anche se annullato, oppure vuoto se non c'è
      */
     public Optional<Ride> findById(Long id) {
-        return rides.stream().filter(ride -> ride.getId().equals(id)).findFirst();
+        return repository.findById(id);
     }
 
     /**
@@ -190,10 +224,17 @@ public class RideService {
         if (driver == null) {
             throw new IllegalArgumentException("Il conducente non può essere nullo");
         }
-        return rides.stream()
+        return repository.findAll().stream()
                 .filter(ride -> ride.getDriver() == driver)
                 .sorted(Comparator.comparing(Ride::getDepartureTime))
                 .toList();
+    }
+
+    /** Controlla che il passaggio sia proprio uno di quelli pubblicati con questo servizio. */
+    private void checkPublished(Ride ride) {
+        if (ride == null || ride.getId() == null || repository.findById(ride.getId()).orElse(null) != ride) {
+            throw new IllegalArgumentException("Il passaggio non è stato pubblicato");
+        }
     }
 
     /** Descrive la tratta di un passaggio per i messaggi di log, per esempio "Seriate-Dalmine". */
