@@ -26,6 +26,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +62,9 @@ class NotificationServiceTest {
 
     /** Il passaggio e i giorni prenotati come compaiono nei testi delle notifiche. */
     private static final String RIDE = "Seriate-Dalmine alle 07:30 (lunedì, mercoledì)";
+
+    /** Lo stesso passaggio come compare nei testi in inglese. */
+    private static final String ENGLISH_RIDE = "Seriate-Dalmine at 07:30 (Monday, Wednesday)";
 
     private TestClock clock;
     private BookingService bookings;
@@ -180,6 +184,69 @@ class NotificationServiceTest {
 
         assertEquals("Hai chiesto un posto sul passaggio Seriate-Dalmine alle 07:30 (lunedì, martedì, mercoledì, "
                 + "giovedì, venerdì, sabato, domenica). Il conducente deve ancora rispondere.", ultimoTesto(anna));
+    }
+
+    // gli stessi testi in inglese (GUI.1)
+
+    private String ultimoTestoInInglese(User user) {
+        return notifications.getNotifications(user).get(0).getText(Locale.ENGLISH);
+    }
+
+    @Test
+    void unaNuovaRichiestaHaIlTestoInInglese() {
+        richiesta(anna);
+
+        assertEquals("You asked for a seat on the ride " + ENGLISH_RIDE + ". The driver has not answered yet.",
+                ultimoTestoInInglese(anna));
+        assertEquals("You received a booking request for the ride " + ENGLISH_RIDE + ".",
+                ultimoTestoInInglese(marco));
+    }
+
+    @Test
+    void accettareERifiutareHannoIlTestoInInglese() {
+        bookings.accept(richiesta(anna));
+        bookings.reject(richiesta(luca));
+
+        assertEquals("The driver accepted your request for the ride " + ENGLISH_RIDE + ".",
+                ultimoTestoInInglese(anna));
+        assertEquals("The driver rejected your request for the ride " + ENGLISH_RIDE + ".",
+                ultimoTestoInInglese(luca));
+        assertEquals("You rejected a request for the ride " + ENGLISH_RIDE + ".", ultimoTestoInInglese(marco));
+    }
+
+    @Test
+    void annullareLaPrenotazioneHaIlTestoInInglese() {
+        bookings.cancel(richiesta(anna));
+
+        assertEquals("You cancelled your booking for the ride " + ENGLISH_RIDE + ".", ultimoTestoInInglese(anna));
+        assertEquals("A passenger cancelled the booking for the ride " + ENGLISH_RIDE + ".",
+                ultimoTestoInInglese(marco));
+    }
+
+    @Test
+    void annullareIlPassaggioHaIlTestoInInglese() {
+        bookings.accept(richiesta(anna));
+        ride.cancel();
+
+        bookings.cancelAllForRide(ride);
+
+        assertEquals("The driver cancelled the ride " + ENGLISH_RIDE + ": your booking is cancelled.",
+                ultimoTestoInInglese(anna));
+        assertEquals("You cancelled the ride " + ENGLISH_RIDE + ": the linked booking is cancelled.",
+                ultimoTestoInInglese(marco));
+    }
+
+    @Test
+    void laScadenzaHaIlTestoInInglese() {
+        richiesta(anna);
+        clock.advance(Duration.ofHours(48));
+
+        bookings.expireOldRequests();
+
+        assertEquals("Your request for the ride " + ENGLISH_RIDE
+                + " has expired: the driver did not answer within 48 hours.", ultimoTestoInInglese(anna));
+        assertEquals("A request for the ride " + ENGLISH_RIDE + " has expired: you did not answer within 48 hours.",
+                ultimoTestoInInglese(marco));
     }
 
     // chi vede cosa (FUN.13 e GUI.11)

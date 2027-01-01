@@ -204,7 +204,7 @@ public class BookingService {
     /**
      * Fa scadere le richieste che aspettano la risposta del conducente da 48 ore o più: diventano
      * {@link BookingStatus#EXPIRED} e gli osservatori avvisano (requisito FUN.15). Le altre prenotazioni
-     * non cambiano. Non lo chiama nessuno da solo: lo dovrà far partire l'applicazione web a intervalli regolari.
+     * non cambiano. Non parte da solo: lo chiama ogni minuto l'applicazione web, con un timer.
      */
     public void expireOldRequests() {
         LocalDateTime now = LocalDateTime.now(clock);
