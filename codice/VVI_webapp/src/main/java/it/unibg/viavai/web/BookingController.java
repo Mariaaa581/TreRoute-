@@ -4,14 +4,19 @@ import it.unibg.viavai.booking.Booking;
 import it.unibg.viavai.booking.BookingService;
 import it.unibg.viavai.booking.BookingStatus;
 import it.unibg.viavai.ride.Ride;
+import it.unibg.viavai.ride.RideService;
+import it.unibg.viavai.ride.RideStatus;
 import it.unibg.viavai.user.PassengerRole;
 import it.unibg.viavai.user.UserService;
 import java.security.Principal;
+import java.time.DayOfWeek;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
@@ -21,11 +26,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Controller della pagina «Le mie prenotazioni» (indirizzo "/prenotazioni", requisiti FUN.12 e GUI.9): il
- * passeggero vede il passaggio, i giorni e lo stato di ogni sua prenotazione e può annullarla. La pagina è
- * solo per i passeggeri (la regola è in SecurityConfig) e ognuno vede e annulla solo le sue (NFR.4).
+ * Controller delle prenotazioni del passeggero: la richiesta di un posto (indirizzo "/prenotazioni/nuova",
+ * requisito FUN.10) con la sua pagina di conferma (GUI.12) e la pagina «Le mie prenotazioni» (indirizzo
+ * "/prenotazioni", requisiti FUN.12 e GUI.9), con il passaggio, i giorni e lo stato di ogni prenotazione e
+ * il pulsante per annullarla. Tutti questi indirizzi sono solo per i passeggeri (la regola è in
+ * SecurityConfig) e ognuno vede e annulla solo le sue (NFR.4).
  */
 @Controller
 public class BookingController {
@@ -34,6 +42,7 @@ public class BookingController {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
     private final UserService userService;
+    private final RideService rideService;
     private final BookingService bookingService;
     private final MessageSource messageSource;
 
@@ -41,13 +50,62 @@ public class BookingController {
      * Crea il controller.
      *
      * @param userService    il servizio che conosce gli utenti
+     * @param rideService    il servizio dei passaggi
      * @param bookingService il servizio delle prenotazioni
      * @param messageSource  i testi nelle due lingue
      */
-    public BookingController(UserService userService, BookingService bookingService, MessageSource messageSource) {
+    public BookingController(UserService userService, RideService rideService, BookingService bookingService,
+            MessageSource messageSource) {
         this.userService = userService;
+        this.rideService = rideService;
         this.bookingService = bookingService;
         this.messageSource = messageSource;
+    }
+
+    /**
+     * Chi ha fatto l'accesso chiede un posto su un passaggio, per i giorni scelti (FUN.10). Se va bene si passa
+     * alla pagina di conferma (GUI.12), con un indirizzo nuovo, così ricaricandola la richiesta non si ripete.
+     * Se non si sceglie un giorno, se i posti sono finiti o se c'è già una richiesta per quel passaggio, si torna
+     * al dettaglio con l'errore e non si crea niente.
+     *
+     * @param rideId    l'identificativo del passaggio
+     * @param dayNames  i giorni scelti, per esempio MONDAY
+     * @param principal chi ha fatto l'accesso
+     * @param locale    la lingua scelta
+     * @param redirect  dove si mettono i dati per la pagina di conferma
+     * @return il passaggio alla conferma, oppure il ritorno al dettaglio con l'errore
+     * @throws ResponseStatusException con 404 se il passaggio non c'è o è stato annullato
+     */
+    @PostMapping("/prenotazioni/nuova")
+    public String requestSeat(@RequestParam("ride") Long rideId,
+            @RequestParam(name = "days", required = false) List<String> dayNames,
+            Principal principal, Locale locale, RedirectAttributes redirect) {
+        Ride ride = rideService.findById(rideId)
+                .filter(found -> found.getStatus() == RideStatus.ACTIVE)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        String detail = "redirect:/passaggi/dettaglio/" + ride.getId();
+        Set<DayOfWeek> days = chosenDays(ride, dayNames);
+        if (days.isEmpty()) {
+            return detail + "?noDays";
+        }
+        Booking booking;
+        try {
+            booking = bookingService.requestSeat(ride, passengerOf(principal), days);
+        } catch (IllegalStateException e) {
+            return detail + (ride.getFreeSeats() == 0 ? "?noSeats" : "?alreadyRequested");
+        }
+        redirect.addFlashAttribute("booking", row(booking, locale));
+        return "redirect:/prenotazioni/inviata";
+    }
+
+    /**
+     * La pagina di conferma, dopo la richiesta di un posto (GUI.12).
+     *
+     * @return il nome della pagina
+     */
+    @GetMapping("/prenotazioni/inviata")
+    public String showRequestSent() {
+        return "inviata";
     }
 
     /**
@@ -87,6 +145,17 @@ public class BookingController {
             return "redirect:/prenotazioni?notCancelled";
         }
         return "redirect:/prenotazioni?cancelled";
+    }
+
+    /** I giorni scelti, presi solo tra quelli in cui il passaggio parte. */
+    private static Set<DayOfWeek> chosenDays(Ride ride, List<String> names) {
+        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
+        if (names != null) {
+            ride.getWeekDays().stream()
+                    .filter(day -> names.contains(day.name()))
+                    .forEach(days::add);
+        }
+        return days;
     }
 
     private PassengerRole passengerOf(Principal principal) {
