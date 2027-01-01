@@ -1,4 +1,10 @@
 /* Stile di tutte le pagine di Viavai. Le pagine si usano anche da un telefono largo 360 pixel (GUI.2). */
+:root {
+    --blu: #0d47a1;
+    --verde: #2e9e4f;
+    --bordo: #d9e2ec;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -13,12 +19,28 @@ body {
     overflow-wrap: break-word;
 }
 
+.testata {
+    text-align: center;
+    border-bottom: 4px solid var(--verde);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+/* il ritaglio lascia fuori la scritta piccola in fondo al logo, che qui non si leggerebbe */
+.logo {
+    width: 7.5rem;
+    height: 6.25rem;
+    object-fit: cover;
+    object-position: top;
+}
+
 h1 {
     font-size: 1.6rem;
+    color: var(--blu);
 }
 
 a {
-    color: #0b61a4;
+    color: var(--blu);
 }
 
 nav {
@@ -40,6 +62,8 @@ select {
     max-width: 20rem;
     padding: 0.5rem;
     font-size: 1rem;
+    border: 1px solid #9fb3c8;
+    border-radius: 0.4rem;
 }
 
 input[type="radio"],
@@ -51,12 +75,25 @@ button {
     padding: 0.5rem 1rem;
     font-size: 1rem;
     cursor: pointer;
+    color: #fff;
+    background: var(--blu);
+    border: 0;
+    border-radius: 0.4rem;
+}
+
+button:hover {
+    background: #08306b;
 }
 
 ul {
-    padding-left: 1.2rem;
+    list-style: none;
+    padding-left: 0;
 }
 
 li {
     margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--bordo);
+    border-left: 4px solid var(--verde);
+    border-radius: 0.4rem;
 }
