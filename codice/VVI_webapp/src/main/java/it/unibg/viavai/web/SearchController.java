@@ -5,6 +5,7 @@ import it.unibg.viavai.ride.RideService;
 import it.unibg.viavai.ride.RideStatus;
 import it.unibg.viavai.ride.Zone;
 import it.unibg.viavai.ride.ZoneDistanceTable;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -24,7 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Controller della ricerca dei passaggi (indirizzo "/passaggi/cerca", requisiti FUN.9 e GUI.7) e del dettaglio
  * di un passaggio ("/passaggi/dettaglio/{id}", GUI.8). Le due pagine sono libere, anche per i visitatori (la regola
- * è in SecurityConfig). La ricerca la fa RideService: qui si leggono i dati e si preparano le pagine.
+ * è in SecurityConfig). La ricerca la fa RideService: qui si leggono i dati e si preparano le pagine. Dal
+ * dettaglio il passeggero chiede un posto (FUN.10): la richiesta la riceve BookingController.
  */
 @Controller
 public class SearchController {
@@ -85,21 +87,30 @@ public class SearchController {
     }
 
     /**
-     * Mostra tutti i dati di un passaggio, anche quelli facoltativi (GUI.8).
+     * Mostra tutti i dati di un passaggio, anche quelli facoltativi (GUI.8). Al passeggero che ha fatto
+     * l'accesso la pagina mostra anche la form per chiedere un posto (FUN.10).
      *
-     * @param id     l'identificativo del passaggio
-     * @param model  i dati per la pagina
-     * @param locale la lingua scelta
+     * @param id      l'identificativo del passaggio
+     * @param model   i dati per la pagina
+     * @param locale  la lingua scelta
+     * @param request la richiesta della pagina, per sapere se chi guarda è un passeggero
      * @return il nome della pagina
      * @throws ResponseStatusException con 404 se il passaggio non c'è o è stato annullato
      */
     @GetMapping("/passaggi/dettaglio/{id}")
-    public String showRide(@PathVariable("id") Long id, Model model, Locale locale) {
+    public String showRide(@PathVariable("id") Long id, Model model, Locale locale, HttpServletRequest request) {
         Ride ride = rideService.findById(id)
                 .filter(found -> found.getStatus() == RideStatus.ACTIVE)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("ride", ride);
         model.addAttribute("days", daysOf(ride, locale));
+        model.addAttribute("passenger", request.isUserInRole("PASSENGER"));
+        model.addAttribute("rideDays", ride.getWeekDays().stream()
+                .sorted()
+                .map(value -> Map.of(
+                        "value", value.name(),
+                        "label", value.getDisplayName(TextStyle.FULL, locale)))
+                .toList());
         return "dettaglio";
     }
 
