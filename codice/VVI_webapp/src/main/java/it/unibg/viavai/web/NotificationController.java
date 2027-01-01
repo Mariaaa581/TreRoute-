@@ -6,6 +6,7 @@ import it.unibg.viavai.user.UserService;
 import java.security.Principal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,8 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * Controller della pagina «Le mie notifiche» (indirizzo "/notifiche", requisiti FUN.13 e GUI.11): chi ha
- * fatto l'accesso vede le sue notifiche, dalla più recente alla meno recente. La pagina richiede l'accesso
- * (la regola è in SecurityConfig) e ognuno vede solo le sue notifiche (NFR.4).
+ * fatto l'accesso vede le sue notifiche, dalla più recente alla meno recente, nella lingua scelta (GUI.1).
+ * La pagina richiede l'accesso (la regola è in SecurityConfig) e ognuno vede solo le sue notifiche (NFR.4).
  */
 @Controller
 public class NotificationController {
@@ -41,13 +42,14 @@ public class NotificationController {
      *
      * @param model     i dati per la pagina
      * @param principal chi ha fatto l'accesso
+     * @param locale    la lingua scelta
      * @return il nome della pagina
      */
     @GetMapping("/notifiche")
-    public String showNotifications(Model model, Principal principal) {
+    public String showNotifications(Model model, Principal principal, Locale locale) {
         User user = userService.findByEmail(principal.getName());
         List<Map<String, String>> rows = notificationService.getNotifications(user).stream()
-                .map(n -> Map.of("time", TIME_FORMAT.format(n.getCreatedAt()), "text", n.getText()))
+                .map(n -> Map.of("time", TIME_FORMAT.format(n.getCreatedAt()), "text", n.getText(locale)))
                 .toList();
         model.addAttribute("notifications", rows);
         return "notifiche";

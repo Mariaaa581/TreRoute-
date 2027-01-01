@@ -164,6 +164,17 @@ class NotificheJspTest {
     }
 
     @Test
+    void ancheIlTestoDelleNotificheEInInglese() throws Exception {
+        chiediUnPosto("guida.inglese@example.com", "NT003AA", "posto.inglese@example.com");
+        accedi("posto.inglese@example.com");
+
+        String pagina = apri("/notifiche?lang=en").body();
+
+        assertTrue(pagina.contains("You asked for a seat on the ride Seriate-Dalmine at 08:00 (Monday)."));
+        assertTrue(!pagina.contains("Hai chiesto un posto"));
+    }
+
+    @Test
     void dallaPaginaInizialeSiArrivaAlleNotifiche() throws Exception {
         registra("collegamento.notifiche@example.com", new PassengerRole());
         accedi("collegamento.notifiche@example.com");
