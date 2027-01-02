@@ -24,7 +24,8 @@ public class SecurityConfig {
 
     /**
      * Le regole dell'API REST (indirizzi /api/...): a ogni richiesta si scrivono email e password (HTTP
-     * Basic), senza sessione e senza pagina di accesso. Pubblicare un passaggio è solo per i conducenti.
+     * Basic), senza sessione e senza pagina di accesso. Pubblicare un passaggio è solo per i conducenti,
+     * chiedere un posto solo per i passeggeri.
      * L'API non usa il cookie di accesso delle pagine e accetta solo JSON, che la form di un altro sito non può
      * inviare: per questo qui non serve il token CSRF.
      *
@@ -39,6 +40,7 @@ public class SecurityConfig {
                 .securityMatcher(PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                 .authorizeHttpRequests(richieste -> richieste
                         .requestMatchers("/api/passaggi/**").hasRole("DRIVER")
+                        .requestMatchers("/api/prenotazioni/**").hasRole("PASSENGER")
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .sessionManagement(sessione -> sessione.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
